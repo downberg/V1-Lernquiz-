@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IT-Sicherheit – Lernquiz</title>
+<style>
+  :root, [data-theme="light"] {
+    --bg: #f1f4f9;
+    --bg-card: #ffffff;
+    --bg-option: #f6f8fc;
+    --bg-option-hover: #e9eef7;
+    --text: #1c2434;
+    --text-muted: #5b6678;
+    --border: #dde3ee;
+    --accent: #3b6ef6;
+    --accent-soft: #e3ebff;
+    --correct: #1e9e5a;
+    --correct-bg: #e2f6ea;
+    --wrong: #d64550;
+    --wrong-bg: #fbe5e7;
+    --shadow: 0 6px 24px rgba(28,36,52,.08);
+  }
+  [data-theme="dark"] {
+    --bg: #10141f;
+    --bg-card: #1a2030;
+    --bg-option: #212940;
+    --bg-option-hover: #2a3450;
+    --text: #e8ecf5;
+    --text-muted: #99a3b8;
+    --border: #2c3550;
+    --accent: #6c93ff;
+    --accent-soft: #24304f;
+    --correct: #34c179;
+    --correct-bg: #16382a;
+    --wrong: #ef6b74;
+    --wrong-bg: #402029;
+    --shadow: 0 6px 24px rgba(0,0,0,.35);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    transition: background .3s, color .3s;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 20px 16px 60px; }
+
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 22px; flex-wrap: wrap;
+  }
+  header h1 { font-size: 1.35rem; }
+  header h1 span { color: var(--accent); }
+  .theme-btn {
+    background: var(--bg-card); border: 1px solid var(--border);
+    color: var(--text); border-radius: 999px; padding: 8px 16px;
+    cursor: pointer; font-size: .9rem; box-shadow: var(--shadow);
+    transition: transform .15s;
+  }
+  .theme-btn:hover { transform: scale(1.05); }
+
+  .card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 18px; padding: 26px; box-shadow: var(--shadow);
+  }
+
+  /* ---------- Stats ---------- */
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 22px; }
+  .stat {
+    background: var(--bg-option); border: 1px solid var(--border);
+    border-radius: 14px; padding: 14px 10px; text-align: center;
+  }
+  .stat .val { font-size: 1.45rem; font-weight: 700; color: var(--accent); }
+  .stat .lbl { font-size: .75rem; color: var(--text-muted); margin-top: 3px; }
+  .level-bar-outer {
+    height: 8px; background: var(--bg-option); border-radius: 99px;
+    overflow: hidden; margin-top: 10px; border: 1px solid var(--border);
+  }
+  .level-bar-inner { height: 100%; background: linear-gradient(90deg, var(--accent), #8b5cf6); width: 0%; transition: width .5s; }
+  .level-info { display: flex; justify-content: space-between; font-size: .8rem; color: var(--text-muted); margin-top: 6px; }
+
+  /* ---------- Start screen ---------- */
+  .count-select { display: flex; gap: 10px; margin: 18px 0 22px; }
+  .count-btn {
+    flex: 1; padding: 12px; border-radius: 12px; border: 2px solid var(--border);
+    background: var(--bg-option); color: var(--text); cursor: pointer;
+    font-size: 1rem; font-weight: 600; transition: all .15s;
+  }
+  .count-btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .primary-btn {
+    width: 100%; padding: 15px; border: none; border-radius: 12px;
+    background: linear-gradient(90deg, var(--accent), #7c5cf6);
+    color: #fff; font-size: 1.05rem; font-weight: 700; cursor: pointer;
+    transition: opacity .15s, transform .15s;
+  }
+  .primary-btn:hover { opacity: .92; transform: translateY(-1px); }
+  .ghost-btn {
+    width: 100%; margin-top: 12px; padding: 11px; border-radius: 12px;
+    border: 1px solid var(--border); background: transparent;
+    color: var(--text-muted); cursor: pointer; font-size: .85rem;
+  }
+  .ghost-btn:hover { color: var(--wrong); border-color: var(--wrong); }
+
+  /* ---------- Papierkorb ---------- */
+  .trash-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; margin-top: 14px; padding: 12px 14px;
+    background: var(--bg-option); border: 1px solid var(--border); border-radius: 12px;
+  }
+  .trash-row span { font-size: .85rem; color: var(--text-muted); }
+  .trash-manage-btn {
+    flex-shrink: 0; border: 1px solid var(--border); background: var(--bg-card);
+    color: var(--text); border-radius: 8px; padding: 8px 14px;
+    font-size: .82rem; font-weight: 600; cursor: pointer;
+  }
+  .trash-manage-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .trash-item {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border);
+    background: var(--bg-option); font-size: .88rem; line-height: 1.4;
+  }
+  .trash-item .restore-btn {
+    flex-shrink: 0; border: 1px solid var(--accent); background: var(--accent-soft);
+    color: var(--accent); border-radius: 8px; padding: 6px 12px; font-size: .8rem;
+    cursor: pointer; font-weight: 600;
+  }
+  .trash-item .restore-btn:hover { opacity: .85; }
+  .trash-empty { text-align: center; color: var(--text-muted); padding: 20px 0; font-size: .9rem; }
+  .q-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+  .q-head .category { margin-bottom: 0; }
+  .trash-q-btn {
+    flex-shrink: 0; width: 34px; height: 34px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--bg-option);
+    color: var(--text-muted); cursor: pointer; font-size: 1rem;
+    display: grid; place-items: center; transition: all .15s;
+  }
+  .trash-q-btn:hover { color: var(--wrong); border-color: var(--wrong); background: var(--wrong-bg); }
+
+  /* ---------- Tipp ---------- */
+  .hint-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    margin-bottom: 16px; padding: 8px 14px; border-radius: 10px;
+    border: 1px dashed var(--accent); background: var(--accent-soft);
+    color: var(--accent); font-size: .85rem; font-weight: 600; cursor: pointer;
+  }
+  .hint-btn:hover { opacity: .85; }
+  .hint-box {
+    display: none; margin: -6px 0 16px; padding: 12px 16px; border-radius: 12px;
+    background: var(--accent-soft); border: 1px solid var(--accent);
+    color: var(--text); font-size: .88rem; line-height: 1.45;
+  }
+  .hint-box.show { display: block; animation: pop .2s ease; }
+
+  /* ---------- Zur Startseite (waehrend des Quiz) ---------- */
+  .quiz-home-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    margin-bottom: 14px; padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--border); background: transparent;
+    color: var(--text-muted); font-size: .8rem; cursor: pointer;
+  }
+  .quiz-home-btn:hover { color: var(--wrong); border-color: var(--wrong); }
+
+  /* ---------- Quiz screen ---------- */
+  .progress-row { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .progress-outer {
+    flex: 1; height: 10px; background: var(--bg-option);
+    border-radius: 99px; overflow: hidden; border: 1px solid var(--border);
+  }
+  .progress-inner { height: 100%; background: linear-gradient(90deg, var(--accent), #8b5cf6); width: 0%; transition: width .35s; }
+  .progress-label { font-size: .85rem; color: var(--text-muted); white-space: nowrap; }
+
+  .category {
+    display: inline-block; font-size: .72rem; font-weight: 700;
+    letter-spacing: .05em; text-transform: uppercase;
+    background: var(--accent-soft); color: var(--accent);
+    padding: 5px 12px; border-radius: 999px; margin-bottom: 14px;
+  }
+  .question { font-size: 1.15rem; font-weight: 600; line-height: 1.5; margin-bottom: 20px; }
+
+  .options { display: grid; gap: 10px; }
+  .option {
+    display: flex; align-items: center; gap: 12px; width: 100%;
+    text-align: left; padding: 14px 16px; border-radius: 12px;
+    border: 2px solid var(--border); background: var(--bg-option);
+    color: var(--text); font-size: .96rem; cursor: pointer;
+    transition: background .15s, border-color .15s;
+    line-height: 1.4;
+  }
+  .option:hover:not(:disabled) { background: var(--bg-option-hover); border-color: var(--accent); }
+  .option:disabled { cursor: default; }
+  .option .letter {
+    flex-shrink: 0; width: 30px; height: 30px; border-radius: 8px;
+    display: grid; place-items: center; font-weight: 700; font-size: .85rem;
+    background: var(--bg-card); border: 1px solid var(--border);
+  }
+  .option.correct { background: var(--correct-bg); border-color: var(--correct); }
+  .option.correct .letter { background: var(--correct); border-color: var(--correct); color: #fff; }
+  .option.wrong { background: var(--wrong-bg); border-color: var(--wrong); }
+  .option.wrong .letter { background: var(--wrong); border-color: var(--wrong); color: #fff; }
+  .option.dim { opacity: .55; }
+
+  .feedback {
+    margin-top: 16px; padding: 13px 16px; border-radius: 12px;
+    font-size: .92rem; line-height: 1.45; display: none;
+  }
+  .feedback.show { display: block; animation: pop .25s ease; }
+  .feedback.ok { background: var(--correct-bg); color: var(--correct); border: 1px solid var(--correct); }
+  .feedback.no { background: var(--wrong-bg); color: var(--wrong); border: 1px solid var(--wrong); }
+  @keyframes pop { from { transform: translateY(6px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  .next-btn {
+    margin-top: 16px; width: 100%; padding: 13px; border: none;
+    border-radius: 12px; background: var(--accent); color: #fff;
+    font-size: 1rem; font-weight: 700; cursor: pointer; display: none;
+  }
+  .next-btn.show { display: block; }
+
+  /* ---------- Result screen ---------- */
+  .result-emoji { font-size: 3rem; text-align: center; }
+  .result-score { font-size: 2.2rem; font-weight: 800; text-align: center; color: var(--accent); margin: 8px 0 4px; }
+  .result-sub { text-align: center; color: var(--text-muted); margin-bottom: 8px; }
+  .badge-new {
+    display: block; width: fit-content; margin: 8px auto 0;
+    background: var(--correct-bg); color: var(--correct);
+    border: 1px solid var(--correct); padding: 6px 14px;
+    border-radius: 999px; font-size: .85rem; font-weight: 700;
+  }
+  .badge-lvl {
+    display: block; width: fit-content; margin: 8px auto 0;
+    background: var(--accent-soft); color: var(--accent);
+    border: 1px solid var(--accent); padding: 6px 14px;
+    border-radius: 999px; font-size: .85rem; font-weight: 700;
+  }
+  .result-actions { margin-top: 22px; }
+
+  .hidden { display: none; }
+
+  @media (max-width: 480px) {
+    .card { padding: 18px; }
+    header h1 { font-size: 1.1rem; }
+    .stats { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat .val { font-size: 1.15rem; }
+    .question { font-size: 1.02rem; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🔐 IT-Sicherheit <span>Lernquiz</span></h1>
+    <button class="theme-btn" id="themeBtn">🌙 Dark Mode</button>
+  </header>
+
+  <!-- ============ START ============ -->
+  <div class="card" id="startScreen">
+    <div class="stats">
+      <div class="stat"><div class="val" id="statQuizzes">0</div><div class="lbl">Quizzes gelöst</div></div>
+      <div class="stat"><div class="val" id="statHighscore">–</div><div class="lbl">Highscore</div></div>
+      <div class="stat"><div class="val" id="statLevel">1</div><div class="lbl">Level</div></div>
+    </div>
+    <div class="level-bar-outer"><div class="level-bar-inner" id="levelBar"></div></div>
+    <div class="level-info"><span id="levelName">Neuling</span><span id="levelNext"></span></div>
+
+    <h2 style="margin-top:24px; font-size:1.05rem;">📊 Fragen-Status</h2>
+    <div class="stats" style="margin-top:12px;">
+      <div class="stat"><div class="val" style="color:var(--wrong)" id="catWrong">0</div><div class="lbl">Kat. 1: Neu / falsch</div></div>
+      <div class="stat"><div class="val" id="catOnce">0</div><div class="lbl">Kat. 2: 1× richtig</div></div>
+      <div class="stat"><div class="val" style="color:var(--correct)" id="catDone">0</div><div class="lbl">Kat. 3: Gemeistert</div></div>
+    </div>
+    <div class="level-bar-outer"><div class="level-bar-inner" id="masteryBar" style="background:var(--correct)"></div></div>
+    <div class="level-info"><span>Gemeistert (2× richtig)</span><span id="masteryLabel">0 / 0</span></div>
+
+    <div class="trash-row">
+      <span>🗑️ <span id="trashCount">0</span> Frage(n) im Papierkorb – werden nicht mehr abgefragt</span>
+      <button class="trash-manage-btn" id="trashManageBtn">Verwalten</button>
+    </div>
+
+    <h2 style="margin-top:24px; font-size:1.05rem;">Wie viele Fragen?</h2>
+    <div class="count-select" id="countSelect">
+      <button class="count-btn" data-count="5">5</button>
+      <button class="count-btn active" data-count="10">10</button>
+      <button class="count-btn" data-count="15">15</button>
+      <button class="count-btn" data-count="20">20</button>
+    </div>
+    <button class="primary-btn" id="startBtn">Quiz starten 🚀</button>
+    <button class="ghost-btn" id="resetBtn">Fortschritt zurücksetzen</button>
+  </div>
+
+  <!-- ============ QUIZ ============ -->
+  <div class="card hidden" id="quizScreen">
+    <button class="quiz-home-btn" id="quizHomeBtn">← Zur Startseite</button>
+    <div class="progress-row">
+      <div class="progress-outer"><div class="progress-inner" id="progressBar"></div></div>
+      <div class="progress-label" id="progressLabel">1 / 10</div>
+    </div>
+    <div class="q-head">
+      <span class="category" id="qCategory"></span>
+      <button class="trash-q-btn" id="trashQBtn" title="Frage nicht mehr abfragen">🗑️</button>
+    </div>
+    <div class="question" id="qText"></div>
+    <button class="hint-btn" id="hintBtn">💡 Tipp anzeigen</button>
+    <div class="hint-box" id="hintBox"></div>
+    <div class="options" id="qOptions"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="next-btn" id="nextBtn">Weiter →</button>
+  </div>
+
+  <!-- ============ RESULT ============ -->
+  <div class="card hidden" id="resultScreen">
+    <div class="result-emoji" id="resultEmoji">🎉</div>
+    <div class="result-score" id="resultScore">8 / 10</div>
+    <div class="result-sub" id="resultSub">80 % richtig</div>
+    <span class="badge-new hidden" id="badgeNew">🏆 Neuer Highscore!</span>
+    <span class="badge-lvl hidden" id="badgeLvl">⬆️ Level aufgestiegen!</span>
+    <div class="result-actions">
+      <button class="primary-btn" id="againBtn">Nochmal spielen 🔄</button>
+      <button class="ghost-btn" id="homeBtn" style="color:var(--text-muted)">Zur Startseite</button>
+    </div>
+  </div>
+
+  <!-- ============ PAPIERKORB ============ -->
+  <div class="card hidden" id="trashScreen">
+    <h2 style="font-size:1.1rem; margin-bottom:4px;">🗑️ Papierkorb</h2>
+    <p style="color:var(--text-muted); font-size:.85rem; margin-bottom:16px;">
+      Diese Fragen werden nicht mehr abgefragt. Du kannst sie jederzeit wiederherstellen.
+    </p>
+    <div id="trashList" style="display:grid; gap:10px;"></div>
+    <button class="ghost-btn" id="trashBackBtn" style="color:var(--text-muted); margin-top:16px;">← Zurück</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* =====================================================
+   FRAGEN-POOL  (aus den drei Lerndokumenten)
+   Jede Frage: Kategorie, Frage, 4 Antworten (annähernd
+   gleich lang!), Index der richtigen Antwort, Erklärung.
+   ===================================================== */
+const POOL = [
+  // ---------- Grundlagen & Schutzziele ----------
+  { c:"Grundlagen", q:"Welches Schutzziel stellt sicher, dass Daten nicht unbemerkt verändert werden können?",
+    a:["Integrität","Vertraulichkeit","Verfügbarkeit","Verbindlichkeit"], k:0,
+    e:"Integrität = Schutz vor unbemerkter Veränderung der Daten.", t:"Denk an das Schutzziel, das mit „unverändert“ zu tun hat – nicht mit Geheimhaltung." },
+  { c:"Grundlagen", q:"Wofür steht das dritte „A“ im AAA-Modell?",
+    a:["Accounting","Authentication","Authorization","Administration"], k:0,
+    e:"Accounting = Protokollierung der Aktivitäten eines Benutzers.", t:"Die ersten beiden A stehen für Authentication und Authorization – das dritte hat mit Protokollierung/Nachverfolgung zu tun." },
+  { c:"Grundlagen", q:"Welche Kontrollmaßnahme des BDSG entspricht der Authentication im AAA-Modell?",
+    a:["Zugangskontrolle","Zutrittskontrolle","Zugriffskontrolle","Eingabekontrolle"], k:0,
+    e:"Zugangskontrolle = Authentication, Zugriffskontrolle = Authorization.", t:"Es geht um die Frage, wer sich am System überhaupt anmelden darf – nicht darum, was er danach sehen darf." },
+  { c:"Grundlagen", q:"Welche Organisation ist die zentrale Zertifizierungsstelle für IT-Sicherheit in Deutschland?",
+    a:["das BSI","das SANS","das CERT","das NIST"], k:0,
+    e:"Das BSI (gegründet 1991) zertifiziert IT-Systeme in Deutschland.", t:"Die gesuchte Behörde hat drei Buchstaben und sitzt in Bonn." },
+  { c:"Grundlagen", q:"Was ist ein CERT (Computer Emergency Response Team)?",
+    a:["Team, das bei Sicherheitsvorfällen koordiniert und warnt","Team, das Verschlüsselungssoftware zertifiziert","Team, das Firewalls in Unternehmen konfiguriert","Team, das Datenschutzverstöße strafrechtlich verfolgt"], k:0,
+    e:"CERTs wirken bei Vorfällen koordinierend mit und geben Advisories heraus.", t:"Der Name enthält „Emergency Response“ – überlege, was ein Team im Ernstfall tut." },
+  { c:"Grundlagen", q:"Wie viele Kontrollmaßnahmen verlangt das BDSG für die Verarbeitung personenbezogener Daten?",
+    a:["Acht Maßnahmen","Vier Maßnahmen","Sechs Maßnahmen","Zehn Maßnahmen"], k:0,
+    e:"Das BDSG (Anlage zu § 9) nennt acht Maßnahmen, u. a. Zutritts- und Zugangskontrolle.", t:"Die Zahl ist gerade und liegt zwischen 5 und 10 – denk an Zutritts-, Zugangs-, Zugriffskontrolle usw." },
+  { c:"Grundlagen", q:"Welcher Grundsatz gilt im Risikomanagement?",
+    a:["Risiken lassen sich mildern, aber nie ganz eliminieren","Risiken lassen sich durch Firewalls komplett beseitigen","Risiken betreffen nur die IT-Abteilung einer Firma","Risiken sind nur bei Großunternehmen wirklich relevant"], k:0,
+    e:"Das Risiko kann gemildert, aber nicht eliminiert werden.", t:"Überlege, ob sich ein Risiko realistisch komplett auf null bringen lässt." },
+  { c:"Grundlagen", q:"Was beschreibt ein ISMS (Information Security Management System)?",
+    a:["Verfahren und Regeln zur dauerhaften Steuerung der Informationssicherheit","Hardware-Komponenten zur zentralen Verschlüsselung aller Firmendaten","Ein Antivirenprogramm zur automatischen Erkennung neuer Schadsoftware","Ein Netzwerkprotokoll zur sicheren Übertragung von Systemmeldungen"], k:0,
+    e:"Ein ISMS definiert, steuert und verbessert die Informationssicherheit fortlaufend (BSI/IT-Grundschutz).", t:"Das „M“ in ISMS steht für Management – es geht nicht um ein einzelnes Gerät oder Programm." },
+  { c:"Grundlagen", q:"Welches Schutzziel garantiert, dass Dienste und Daten jederzeit nutzbar sind?",
+    a:["Verfügbarkeit","Vertraulichkeit","Authentizität","Verbindlichkeit"], k:0,
+    e:"Verfügbarkeit (Availability) = Daten/Dienste sind zugreifbar und nutzbar.", t:"Das deutsche Wort für dieses Schutzziel klingt fast wie die Antwort selbst." },
+  { c:"Grundlagen", q:"Welcher Paragraf des StGB stellt das „Ausspähen von Daten“ unter Strafe?",
+    a:["§ 202a StGB","§ 303a StGB","§ 206 StGB","§ 303b StGB"], k:0,
+    e:"§ 202a = Ausspähen; § 202b = Abfangen; § 303a = Datenveränderung; § 303b = Computersabotage.", t:"Der Paragraf steht früh im 15. Abschnitt des StGB – welche Ziffer passt zum reinen Ausspähen, nicht zum Abfangen?" },
+  { c:"Grundlagen", q:"Was stellt § 303b StGB unter Strafe?",
+    a:["Computersabotage","Datenveränderung","Ausspähen von Daten","Abfangen von Daten"], k:0,
+    e:"§ 303b = Computersabotage (StGB, 27. Abschnitt: Sachbeschädigung).", t:"Dieser Paragraf steht im Abschnitt „Sachbeschädigung“ – was passt eher zu Sabotage als zu Datenveränderung?" },
+  { c:"Grundlagen", q:"Wie lange überleben Banken laut Studie im Schnitt nach einer Rechenzentrums-Katastrophe?",
+    a:["2 Tage","5 Tage","6 Tage","3 Tage"], k:0,
+    e:"Banken 2, Handel 3, Industrie 5, Versicherungen 6 Tage (Universität von Minnesota).", t:"Banken sind besonders auf ununterbrochene Verfügbarkeit angewiesen – gesucht ist der kleinste Wert der Branchen." },
+  { c:"Grundlagen", q:"Wie viele US-Unternehmen waren laut Studie 5 Jahre nach einer Computerkatastrophe noch am Markt?",
+    a:["Weniger als 7 %","Ungefähr 25 %","Ungefähr 40 %","Mehr als 50 %"], k:0,
+    e:"25 % Konkurs kurz danach, 40 % binnen zwei Jahren – nach 5 Jahren waren < 7 % am Markt.", t:"Die Studie zeigt eine sehr pessimistische, kleine Prozentzahl – deutlich unter einem Viertel." },
+  { c:"Grundlagen", q:"Wann wurde das BSI gegründet?",
+    a:["Am 1. Januar 1991","Am 1. April 2011","Am 1. Januar 1988","Am 23. Mai 1999"], k:0,
+    e:"BSI: gegründet 1.1.1991, Geschäftsbereich des Bundesinnenministeriums.", t:"Kurz nach der deutschen Wiedervereinigung, zu Jahresbeginn." },
+  { c:"Grundlagen", q:"Welche Aufgabe hat das Nationale Cyber-Abwehrzentrum (NCAZ)?",
+    a:["Abwehr von Angriffen auf die IT von Bund, Ländern und Wirtschaft","Zertifizierung kommerzieller Verschlüsselungsprodukte in der EU","Strafrechtliche Verfolgung von Hackern im gesamten Bundesgebiet","Vergabe von Fördergeldern für die IT-Sicherheitsforschung"], k:0,
+    e:"NCAZ (seit 1.4.2011): Infos sammeln, Angriffsanalysen, Empfehlungen für den Cyber-Sicherheitsrat.", t:"Der Name „Abwehrzentrum“ verrät die Hauptrichtung – es sammelt und koordiniert, vergibt aber keine Fördergelder." },
+  { c:"Grundlagen", q:"Was ist SANS?",
+    a:["Eine Forschungs- und Ausbildungsorganisation für Sicherheitsexperten","Eine Behörde zur Zertifizierung von IT-Produkten in den USA","Ein Softwarehersteller für Antivirus- und Firewall-Lösungen","Ein Standard zur Verschlüsselung von E-Mail-Nachrichten"], k:0,
+    e:"SANS (1989, Bethesda): genossenschaftliche Organisation, veröffentlicht u. a. Listen der Sicherheitslecks.", t:"Denk an bekannte Kurse/Zertifizierungen für Sicherheitsexperten – keine Behörde, kein Softwarehersteller." },
+  { c:"Grundlagen", q:"Welche BDSG-Kontrollmaßnahme verlangt, zu unterschiedlichen Zwecken erhobene Daten getrennt zu verarbeiten?",
+    a:["Das Trennungsgebot","Die Auftragskontrolle","Die Weitergabekontrolle","Die Eingabekontrolle"], k:0,
+    e:"Trennungsgebot = getrennte Verarbeitung zweckverschiedener Daten.", t:"Der Name der Maßnahme beschreibt wörtlich, was mit den Daten passieren soll." },
+  { c:"Grundlagen", q:"Was behandelt der BSI-Standard 100-4?",
+    a:["Notfallmanagement","Risikoanalyse","ISMS-Grundlagen","IT-Grundschutz"], k:0,
+    e:"100-1 ISMS, 100-2 Vorgehensweise, 100-3 Risikoanalyse, 100-4 Notfallmanagement.", t:"Die BSI-Standards sind durchnummeriert 100-1 bis 100-4 – die höchste Nummer behandelt meist das, was passiert, wenn etwas schiefgeht." },
+  { c:"Grundlagen", q:"Welche Protokolle werden für serverbasiertes AAA eingesetzt?",
+    a:["RADIUS und TACACS+","HTTPS und SSH","SNMP und SYSLOG","PPTP und L2TP"], k:0,
+    e:"Serverbasierte Authentifizierung nutzt RADIUS oder TACACS+ (z. B. Cisco Secure ACS).", t:"Beides sind klassische AAA-Server-Protokolle, oft im Zusammenhang mit Cisco-Geräten genannt." },
+  { c:"Grundlagen", q:"Was ist 802.1X?",
+    a:["Portbasierte Zugangskontrolle im LAN","Ein Standard für WLAN-Verschlüsselung","Ein Protokoll für redundante Router","Ein Verfahren für Link Aggregation"], k:0,
+    e:"802.1X regelt portbasierte Zugangskontrolle mit definierten Rollen und Message Exchange.", t:"Die Norm gehört zur IEEE-802-Familie und betrifft den physischen Netzwerkport, nicht die Funkverschlüsselung." },
+  { c:"Grundlagen", q:"Welches Schutzziel verhindert, dass ein Absender das Senden einer Nachricht später leugnen kann?",
+    a:["Verbindlichkeit","Vertraulichkeit","Verfügbarkeit","Integrität"], k:0,
+    e:"Verbindlichkeit/Nichtabstreitbarkeit – u. a. durch digitale Signaturen gesichert.", t:"Es geht um „nicht leugnen können“ – welches Schutzziel wird oft mit digitalen Signaturen verbunden?" },
+  { c:"Grundlagen", q:"Welches Schutzziel garantiert, dass nur Befugte Daten lesen können?",
+    a:["Vertraulichkeit","Integrität","Authentizität","Verbindlichkeit"], k:0,
+    e:"Vertraulichkeit (Confidentiality) = kein unbefugtes Lesen der Daten.", t:"Das Gegenteil von „öffentlich einsehbar“ – welches Wort ist mit „vertraulich“ verwandt?" },
+
+  // ---------- Symmetrische Verschlüsselung ----------
+  { c:"Kryptografie", q:"Was besagt die Maxime von Kerckhoffs?",
+    a:["Die Sicherheit darf nur auf der Geheimhaltung des Schlüssels beruhen","Die Sicherheit beruht auf der Geheimhaltung des Algorithmus selbst","Die Sicherheit erfordert stets den Einsatz von zwei Schlüsselpaaren","Die Sicherheit steigt allein durch häufigen Wechsel des Verfahrens"], k:0,
+    e:"Der Algorithmus darf öffentlich sein – nur der Schlüssel muss geheim bleiben.", t:"Der Algorithmus selbst darf ruhig bekannt sein – was muss stattdessen unbedingt geheim bleiben?" },
+  { c:"Kryptografie", q:"Was ist der Schlüssel bei der antiken Skytala-Verschlüsselung?",
+    a:["Die Dicke des verwendeten Stabes","Die Länge des Papyrusstreifens","Die Anzahl der Umwicklungsrunden","Die Reihenfolge der Schreibrichtung"], k:0,
+    e:"Der Papyrus wird um einen Stab gewickelt – dessen Durchmesser ist der Schlüssel.", t:"Worum wird der Papyrusstreifen gewickelt – und welche Eigenschaft dieses Gegenstands bestimmt das Muster?" },
+  { c:"Kryptografie", q:"Warum ist die Cäsar-Chiffre unsicher?",
+    a:["Die Häufigkeitsverteilung der Buchstaben bleibt vollständig erhalten","Die Schlüssellänge wächst mit jeder Nachricht immer weiter an","Der Algorithmus muss für jede Nachricht neu vereinbart werden","Die Chiffre kann nur Großbuchstaben verschlüsseln und übertragen"], k:0,
+    e:"Per Häufigkeitsanalyse lässt sich jedem Chiffre-Buchstaben der Klartext zuordnen.", t:"Jeder Buchstabe wird immer durch denselben anderen ersetzt – was verrät das über die Struktur einer Sprache?" },
+  { c:"Kryptografie", q:"Was zeichnet die Vigenère-Chiffre gegenüber der Cäsar-Chiffre aus?",
+    a:["Sie nutzt 26 Alphabete und ist damit polyalphabetisch","Sie nutzt nur ein Alphabet, aber mit längeren Schlüsseln","Sie ersetzt ganze Wörter durch vereinbarte Codewörter","Sie verschlüsselt Bits statt Buchstaben mit XOR-Logik"], k:0,
+    e:"Ein Codewort bestimmt, welches der 26 Alphabete je Zeichen genutzt wird.", t:"Der Unterschied zur Cäsar-Chiffre liegt in der Anzahl der genutzten Alphabete/Verschiebungen." },
+  { c:"Kryptografie", q:"Unter welcher Bedingung ist das One-Time-Pad absolut sicher?",
+    a:["Zufälliger Schlüssel, so lang wie der Text, nur einmal benutzt","Geheimer Algorithmus, der nur den beiden Partnern bekannt ist","Doppelte Verschlüsselung mit zwei verschiedenen Passwörtern","Schlüsselwechsel im festen Rhythmus von 24 Stunden pro Tag"], k:0,
+    e:"Gleichverteilter Zufallsschlüssel in Nachrichtenlänge, einmalige Nutzung → absolut sicher.", t:"Drei Bedingungen müssen gleichzeitig erfüllt sein: Zufälligkeit, Länge und wie oft der Schlüssel genutzt wird." },
+  { c:"Kryptografie", q:"Welche effektive Schlüssellänge hat DES?",
+    a:["56 Bit","64 Bit","128 Bit","112 Bit"], k:0,
+    e:"Vom 64-Bit-Schlüssel ist jedes achte Bit ein Paritätsbit → 56 Bit effektiv.", t:"Der Schlüssel hat 64 Bit, aber ein Teil davon sind Paritätsbits, die nichts zur Sicherheit beitragen." },
+  { c:"Kryptografie", q:"Welcher Algorithmus wurde im AES-Wettbewerb zum Standard gekürt?",
+    a:["Rijndael","Twofish","Serpent","MARS"], k:0,
+    e:"Rijndael (Daemen/Rijmen) gewann 2000 und wurde 2001 als FIPS-197 verabschiedet.", t:"Der Name des Gewinneralgorithmus setzt sich aus den Nachnamen zweier belgischer Kryptografen zusammen." },
+  { c:"Kryptografie", q:"Welche Schlüssellängen unterstützt AES?",
+    a:["128, 192 oder 256 Bit","56, 112 oder 168 Bit","64, 128 oder 192 Bit","160, 320 oder 512 Bit"], k:0,
+    e:"AES ist eine Blockchiffre (128-Bit-Blöcke) mit 128/192/256-Bit-Schlüsseln.", t:"Drei Schlüssellängen, jeweils Vielfache von 64, beginnend bei 128." },
+  { c:"Kryptografie", q:"Was für ein Verfahren ist RC4?",
+    a:["Eine Stromchiffre mit pseudozufälligem XOR-Bitstrom","Eine Blockchiffre mit sechzehn identischen Runden","Ein asymmetrisches Verfahren mit zwei Schlüsseln","Eine Hash-Funktion mit variabler Ausgabelänge"], k:0,
+    e:"RC4 verknüpft den Datenstrom bitweise per XOR mit einem Pseudozufallsstrom.", t:"Es verarbeitet Daten fortlaufend bit- bzw. byteweise statt in festen Blöcken." },
+  { c:"Kryptografie", q:"Wie viele Schlüssel braucht man bei symmetrischer Verschlüsselung für 10 Teilnehmer (paarweise)?",
+    a:["45 Schlüssel","10 Schlüssel","90 Schlüssel","20 Schlüssel"], k:0,
+    e:"Formel n·(n−1)/2 → 10·9/2 = 45 Schlüssel.", t:"Nutze die Formel für paarweise Verbindungen zwischen n Teilnehmern." },
+  { c:"Kryptografie", q:"Welche konstruktive Schwäche hatte die Enigma?",
+    a:["Kein Buchstabe konnte auf sich selbst abgebildet werden","Jeder Buchstabe wurde stets identisch verschlüsselt","Die Walzen drehten sich bei der Eingabe niemals weiter","Das Steckfeld vertauschte immer das ganze Alphabet"], k:0,
+    e:"Durch den Reflektor konnte kein Buchstabe auf sich selbst abgebildet werden.", t:"Der Reflektor der Maschine sorgte für eine bestimmte Einschränkung, wenn ein Buchstabe verschlüsselt wurde." },
+  { c:"Kryptografie", q:"Was ist Steganographie?",
+    a:["Verbergen, dass überhaupt eine geheime Botschaft existiert","Übersetzen einer Nachricht in eine sichere Geheimschrift","Brechen fremder Codes mit statistischen Analyseverfahren","Erzeugen von Schlüsseln aus echten Zufallsereignissen"], k:0,
+    e:"Steganographie versteckt die Existenz der Nachricht (z. B. unsichtbare Tinte).", t:"Es geht nicht um Verschlüsselung des Inhalts, sondern darum, die Existenz der Nachricht selbst zu verstecken." },
+  { c:"Kryptografie", q:"Wer ist in der Kryptologie „Mallory“?",
+    a:["Ein böswilliger, aktiv eingreifender Angreifer","Eine passive Lauscherin auf dem Übertragungsweg","Ein vertrauenswürdiger Vermittler zwischen Parteien","Ein Server, der Nachrichten zwischenspeichert"], k:0,
+    e:"Mallory (malicious) greift aktiv an – Eve lauscht nur passiv.", t:"Der Name klingt ähnlich wie das englische Wort für „böswillig“." },
+  { c:"Kryptografie", q:"Was ist Kryptoanalyse?",
+    a:["Die Kunst, Geheimschriften unbefugt zu entziffern","Die Wissenschaft vom Entwerfen von Geheimschriften","Das Verbergen der Existenz geheimer Botschaften","Das Erzeugen von Schlüsseln aus Zufallszahlen"], k:0,
+    e:"Kryptoanalyse bricht Codes; Kryptografie entwirft sie; beides zusammen = Kryptologie.", t:"Das Gegenteil von „Geheimschriften entwerfen“ ist …?" },
+  { c:"Kryptografie", q:"Wer ist in der Kryptologie „Trent“?",
+    a:["Ein vertrauenswürdiger Vermittler","Ein böswilliger aktiver Angreifer","Eine passive Lauscherin im Netz","Ein Wächter des Übertragungswegs"], k:0,
+    e:"Trent (Trust) vermittelt; Mallory greift an, Eve lauscht, Walter bewacht.", t:"Der Name leitet sich vom englischen Wort für „Vertrauen“ ab." },
+  { c:"Kryptografie", q:"Welche Bedeutung hatte Shannons Artikel von 1949?",
+    a:["Die Kryptographie wurde zur eigenen Wissenschaft","Der DES-Algorithmus wurde erstmals beschrieben","Die Enigma wurde damit endgültig gebrochen","Das RSA-Verfahren wurde mathematisch bewiesen"], k:0,
+    e:"„Communication Theory of Secrecy Systems“: Paradigmenwechsel + Begründung des One-Time-Pads.", t:"Der Artikel gilt als Gründungsdokument einer wissenschaftlichen Disziplin – keine Beschreibung eines konkreten Algorithmus." },
+  { c:"Kryptografie", q:"Warum sind bei ROT13 Ver- und Entschlüsselung identisch?",
+    a:["Weil 13 genau die Hälfte der 26 Buchstaben ist","Weil ROT13 jeden Buchstaben doppelt ersetzt","Weil der Schlüssel bei jedem Zeichen wechselt","Weil das Verfahren nur die Vokale chiffriert"], k:0,
+    e:"Zweimal um 13 rotieren = 26 Stellen = einmal ums ganze Alphabet.", t:"Rechne nach: Wie oft muss man um 13 Stellen rotieren, um wieder am Ausgangspunkt zu landen?" },
+  { c:"Kryptografie", q:"Was ist der Vorteil der Codierung mit Codewörtern gegenüber einfacher Substitution?",
+    a:["Die Häufigkeitsanalyse greift nicht mehr","Es wird kein Schlüsselaustausch benötigt","Die Nachricht wird dabei deutlich kürzer","Die Verschlüsselung ist beweisbar sicher"], k:0,
+    e:"Wörter statt Buchstaben ersetzen – Nachteil: für jedes Wort braucht es ein Codewort.", t:"Der Vorteil bezieht sich auf genau die Schwäche, die bei einfacher Buchstabenersetzung ausgenutzt wird." },
+  { c:"Kryptografie", q:"Was passiert bei der Transposition?",
+    a:["Die Buchstaben werden nur anders angeordnet","Jeder Buchstabe wird durch einen anderen ersetzt","Jedes Wort wird durch ein Codewort ersetzt","Die Nachricht wird mit XOR-Bits verknüpft"], k:0,
+    e:"Transposition = Anagramm (z. B. Skytala); Substitution = Ersetzen von Zeichen.", t:"Denk an ein Anagramm – die Buchstaben bleiben gleich, nur ihre Reihenfolge ändert sich." },
+  { c:"Kryptografie", q:"Wer entwickelte 1917 das One-Time-Pad?",
+    a:["Mauborgne und Vernam","Diffie und Hellman","Rivest und Shamir","Daemen und Rijmen"], k:0,
+    e:"Die Vernam-Chiffre entstand 1917 bei AT&T.", t:"Einer der beiden Namen ist auch als Bezeichnung dieser Chiffre bekannt." },
+  { c:"Kryptografie", q:"Wie groß sind die Blöcke bei DES?",
+    a:["64 Bit","56 Bit","128 Bit","32 Bit"], k:0,
+    e:"DES: 64-Bit-Blöcke, 64-Bit-Schlüssel mit 56 effektiven Bits.", t:"Diese Zahl entspricht der Schlüssellänge vor Abzug der Paritätsbits." },
+  { c:"Kryptografie", q:"Wie viele Runden durchläuft DES?",
+    a:["16 Runden","8 Runden","10 Runden","32 Runden"], k:0,
+    e:"16 identische Runden mit je neu bestimmtem Rundenschlüssel.", t:"Die Zahl ist eine Zweierpotenz zwischen 10 und 20." },
+  { c:"Kryptografie", q:"Welche Operation sorgt bei DES für die Nicht-Linearität?",
+    a:["Die Substitution durch die S-Boxen","Die Eingangspermutation der Datenbits","Die Expansion des rechten Registers","Die XOR-Verknüpfung mit dem Schlüssel"], k:0,
+    e:"Nur die S-Boxen sind nicht-linear; alle anderen Operationen sind linear.", t:"Alle anderen DES-Operationen (Permutation, Expansion, XOR) sind linear – nur eine ist es nicht." },
+  { c:"Kryptografie", q:"Wie funktioniert die Entschlüsselung bei DES?",
+    a:["Die 16 Teilschlüssel werden in umgekehrter Reihenfolge genutzt","Es wird ein völlig anderer Entschlüsselungsalgorithmus benötigt","Der Geheimtext wird mit dem doppelten Schlüssel verrechnet","Die S-Boxen werden durch inverse P-Boxen komplett ersetzt"], k:0,
+    e:"Gleicher Ablauf – nur die Rundenschlüssel laufen rückwärts.", t:"Der Algorithmus bleibt gleich, nur die Reihenfolge von etwas kehrt sich um." },
+  { c:"Kryptografie", q:"Was zeigte die Maschine DEEP CRACK 1998?",
+    a:["DES lässt sich per Brute Force in ca. 75 Stunden brechen","3DES ist genauso unsicher wie das einfache DES-Verfahren","AES ist anfällig für die differentielle Kryptoanalyse","RSA-Schlüssel unter 512 Bit sind leicht faktorisierbar"], k:0,
+    e:"88 Mrd. Schlüssel/s → der DES-Schlüsselraum (2⁵⁶) ist zu klein.", t:"Die Maschine testete Milliarden Schlüssel pro Sekunde – welcher (kleine) Schlüsselraum wurde damit angreifbar?" },
+  { c:"Kryptografie", q:"Wie viele Runden nutzt AES?",
+    a:["10, 12 oder 14 Runden","16, 24 oder 32 Runden","4, 6 oder 8 Runden","20, 40 oder 60 Runden"], k:0,
+    e:"Abhängig von der Schlüssellänge (128/192/256 Bit).", t:"Die Rundenzahl ist nicht fix, sondern hängt von der gewählten Schlüssellänge (128/192/256 Bit) ab – je länger der Schlüssel, desto mehr Runden." },
+  { c:"Kryptografie", q:"Welche AES-Operation verschiebt die Zeilen des State zyklisch nach links?",
+    a:["ShiftRow","ByteSub","MixColumns","AddRoundKey"], k:0,
+    e:"ShiftRow verschiebt um 0/1/2/3 Stellen; ByteSub = S-Box; MixColumns = Matrixmultiplikation.", t:"Der Name der Operation beschreibt wörtlich, was mit den Zeilen des State passiert." },
+  { c:"Kryptografie", q:"Was macht die AES-Operation AddRoundKey?",
+    a:["Bitweise XOR-Verknüpfung mit dem Rundenschlüssel","Spaltenweise Multiplikation mit einer festen Matrix","Bytesubstitution anhand einer festgelegten S-Box","Zyklische Verschiebung der Zeilen des State-Blocks"], k:0,
+    e:"AddRoundKey = Modulo-2-Addition (XOR) des Rundenschlüssels.", t:"Der Name enthält „Add“ – bei AES ist Addieren mathematisch eine bitweise Verknüpfung." },
+  { c:"Kryptografie", q:"Welche Schlüssellänge hat die Stromchiffre SEAL?",
+    a:["160 Bit","128 Bit","56 Bit","256 Bit"], k:0,
+    e:"SEAL: Stromchiffre mit 160-Bit-Schlüssel, schneller als Blockchiffren.", t:"Diese Zahl entspricht der Länge des SHA-1-Hashwerts." },
+  { c:"Kryptografie", q:"Wer entwickelte den DES-Algorithmus ursprünglich?",
+    a:["IBM","NSA","NIST","BSI"], k:0,
+    e:"IBM entwickelte DES; die NSA überarbeitete ihn vor der Standardisierung 1976.", t:"Die NSA hat den Algorithmus nur überarbeitet, nicht selbst von Grund auf entwickelt." },
+  { c:"Kryptografie", q:"Welcher Umgangsfehler erleichterte das Brechen der Enigma?",
+    a:["Kurze, monotone Nachrichten wie Wetterberichte","Die Walzen wurden nach jeder Nachricht getauscht","Jede Nachricht bekam einen eigenen Tagesschlüssel","Die Funker nutzten ausschließlich Kleinbuchstaben"], k:0,
+    e:"Vorhersehbare Routinemeldungen erlaubten Rückschlüsse auf den Klartext.", t:"Es geht um vorhersehbare, sich wiederholende Routinemitteilungen, die Rückschlüsse auf den Klartext erlaubten." },
+  { c:"Kryptografie", q:"Wovon hängt die Qualität einer Stromchiffre ab?",
+    a:["Von der Qualität der erzeugten Zufallszahlen","Von der Anzahl der eingesetzten S-Boxen","Von der Größe der verschlüsselten Blöcke","Von der Länge der Eingangspermutation"], k:0,
+    e:"Der Bitstrom darf nicht vorhersehbar sein und sich nicht wiederholen.", t:"Der Bitstrom, der per XOR verknüpft wird, darf nicht vorhersehbar sein." },
+  { c:"Kryptografie", q:"Wie viele Schlüssel braucht man bei 100 Teilnehmern für paarweise symmetrische Kommunikation?",
+    a:["4950 Schlüssel","9900 Schlüssel","1000 Schlüssel","100 Schlüssel"], k:0,
+    e:"n·(n−1)/2 = 100·99/2 = 4950 – für das Internet undurchführbar.", t:"Nutze wieder die Formel n·(n-1)/2, diesmal mit n=100." },
+
+  // ---------- Asymmetrische Verschlüsselung ----------
+  { c:"Public Key", q:"Wozu dient das Diffie-Hellman-Verfahren?",
+    a:["Zur sicheren Vereinbarung eines gemeinsamen Schlüssels","Zur schnellen Verschlüsselung großer Datenmengen","Zur Berechnung von Prüfsummen über Nachrichten","Zur Erstellung digitaler Zertifikate durch eine CA"], k:0,
+    e:"Diffie-Hellman ist ein Schlüsselaustausch über unsichere Kanäle – keine Nachrichtenverschlüsselung.", t:"Es verschlüsselt keine Nachrichten selbst, sondern löst ein anderes Problem beim Verbindungsaufbau." },
+  { c:"Public Key", q:"Worauf beruht die Sicherheit von RSA?",
+    a:["Auf der schweren Faktorisierung großer Zahlen","Auf der Geheimhaltung des Rechenalgorithmus","Auf der enormen Länge der Klartextnachrichten","Auf der zufälligen Auswahl des Restklassenrings"], k:0,
+    e:"Es ist praktisch unmöglich, N in seine Primfaktoren p und q zu zerlegen.", t:"Es ist leicht, zwei Primzahlen zu multiplizieren – aber schwer, das Ergebnis wieder in seine Faktoren zu zerlegen." },
+  { c:"Public Key", q:"Mit welchem Schlüssel verschlüsselt Bob eine vertrauliche Nachricht an Alice?",
+    a:["Mit dem öffentlichen Schlüssel von Alice","Mit dem privaten Schlüssel von Alice","Mit dem öffentlichen Schlüssel von Bob","Mit dem privaten Schlüssel von Bob"], k:0,
+    e:"Verschlüsselt wird mit dem Public Key des Empfängers – nur dessen Private Key entschlüsselt.", t:"Bei asymmetrischer Verschlüsselung nutzt der Sender immer den frei zugänglichen Schlüssel der Gegenseite." },
+  { c:"Public Key", q:"Wie funktioniert hybride Verschlüsselung?",
+    a:["Session-Key asymmetrisch tauschen, Daten symmetrisch senden","Daten doppelt mit zwei symmetrischen Schlüsseln sichern","Jede Nachricht abwechselnd mit RSA und AES verschlüsseln","Öffentliche Schlüssel regelmäßig durch neue Paare ersetzen"], k:0,
+    e:"Asymmetrisch nur der Schlüsseltausch, danach schnelle symmetrische Übertragung (z. B. TLS, PGP).", t:"Es kombiniert die Vorteile beider Verfahren: eines für den Schlüsseltausch, eines für die eigentlichen Daten." },
+  { c:"Public Key", q:"Was ist der größte Nachteil asymmetrischer Verfahren gegenüber symmetrischen?",
+    a:["Sie sind bei gleicher Sicherheit deutlich langsamer","Sie benötigen einen sicheren Kanal für den Schlüssel","Sie funktionieren nur innerhalb lokaler Netzwerke","Sie erlauben keinerlei Signaturen von Dokumenten"], k:0,
+    e:"Asymmetrische Verfahren sind deutlich langsamer – daher nutzt man hybride Verfahren.", t:"Deshalb kommen solche Verfahren meist nur für den Schlüsseltausch zum Einsatz, nicht für Massendaten." },
+  { c:"Public Key", q:"Welcher war der erste Public-Key-Algorithmus?",
+    a:["Diffie-Hellman","RSA-Verfahren","ElGamal-Chiffre","DSA-Signatur"], k:0,
+    e:"Diffie-Hellman (1976) war der erste Public-Key-Algorithmus.", t:"Dieses Verfahren aus dem Jahr 1976 war noch vor RSA da." },
+  { c:"Public Key", q:"Wer entwickelte RSA?",
+    a:["Rivest, Shamir und Adleman","Diffie, Hellman und Merkle","Daemen, Rijmen und Rivest","Shannon, Turing und Vernam"], k:0,
+    e:"1977/78 am MIT entwickelt, 1983–2000 in den USA patentiert.", t:"Der Name des Verfahrens setzt sich aus den Anfangsbuchstaben dreier Entwicklernamen zusammen." },
+  { c:"Public Key", q:"Welche vier Protokolle nutzen asymmetrische Verfahren?",
+    a:["IKE, SSL, SSH und PGP","FTP, SMTP, POP3, IMAP","ARP, ICMP, IGMP, DNS","PAP, CHAP, EAP, LEAP"], k:0,
+    e:"IKE, SSL, SSH und PGP setzen auf Public-Key-Kryptografie.", t:"Vier bekannte Sicherheitsprotokolle/-programme, die alle irgendwo Schlüsselpaare einsetzen." },
+  { c:"Public Key", q:"Warum gefährdet es Diffie-Hellman nicht, wenn Eve die ausgetauschten Werte belauscht?",
+    a:["Die Werte sind nicht der Schlüssel und kaum zurückrechenbar","Die Werte sind mit einem One-Time-Pad zusätzlich gesichert","Die Werte wechseln bei jeder einzelnen Übertragung sofort","Die Werte werden über einen separaten Geheimkanal gesendet"], k:0,
+    e:"Die Exponentiation modulo P ist eine Einwegfunktion – Rückrechnung praktisch unmöglich.", t:"Die ausgetauschten Zahlen sind das Ergebnis einer Exponentiation modulo einer Primzahl – praktisch nicht umkehrbar." },
+  { c:"Public Key", q:"Wie wird bei RSA der private Schlüssel d bestimmt?",
+    a:["Über e·d = 1 mod (p−1)(q−1)","Über d = p·q geteilt durch e","Über die Addition von p und q","Über den Hashwert von e und N"], k:0,
+    e:"Effizient per erweitertem euklidischem Algorithmus – aber nur, wenn man p und q kennt.", t:"Die Formel verknüpft e und d über eine Funktion von p und q (Eulersche Funktion)." },
+  { c:"Public Key", q:"Welche Verfahren nutzen hybride Verschlüsselung bei E-Mails?",
+    a:["OpenPGP und S/MIME","IPSec und GRE-Tunnel","RADIUS und TACACS+","Kerberos und NTLM"], k:0,
+    e:"E-Mail: OpenPGP/S/MIME; Surfen: SSL/TLS/HTTPS; Netzwerk: IPSec.", t:"Zwei konkurrierende Standards für verschlüsselte E-Mails." },
+
+  // ---------- Hash-Funktionen ----------
+  { c:"Hash-Funktionen", q:"Welche Eigenschaft muss eine kryptografische Hash-Funktion haben?",
+    a:["Aus dem Hashwert darf der Inhalt nicht rekonstruierbar sein","Aus dem Hashwert muss der Inhalt wiederherstellbar sein","Gleiche Texte müssen verschiedene Hashwerte erzeugen","Der Hashwert muss länger als die Eingabedaten sein"], k:0,
+    e:"Einwegfunktion: nicht umkehrbar; zudem kollisionsfrei, eindeutig und schnell.", t:"Eine Hash-Funktion funktioniert nur in eine Richtung – daher der Begriff Einwegfunktion." },
+  { c:"Hash-Funktionen", q:"Wozu dient ein Salt beim Hashen von Passwörtern?",
+    a:["Er erschwert Angriffe über vorberechnete Rainbow Tables","Er verkürzt die Rechenzeit für die Hashwert-Berechnung","Er macht den Hashwert für den Server wieder umkehrbar","Er ersetzt die Verschlüsselung der Datenbankverbindung"], k:0,
+    e:"Salt = Zufallsdaten am Passwort, damit Rainbow-Table-Lookups scheitern.", t:"Die zufälligen Zusatzdaten sorgen dafür, dass vorberechnete Tabellen ins Leere laufen." },
+  { c:"Hash-Funktionen", q:"Was sind Rainbow Tables?",
+    a:["Vorberechnete Paare aus Passwörtern und Hashwerten","Zufällig erzeugte Schlüssel für Stromchiffren-Angriffe","Listen gesperrter Zertifikate einer Zertifizierungsstelle","Tabellen mit den Rundenschlüsseln des DES-Verfahrens"], k:0,
+    e:"Mit ihnen lässt sich zu einem Hash das Passwort einfach nachschlagen.", t:"Es handelt sich um eine Art Nachschlagewerk, das Angreifern das erneute Berechnen erspart." },
+  { c:"Hash-Funktionen", q:"Wie lang ist der Hashwert von SHA-1?",
+    a:["160 Bit","128 Bit","256 Bit","512 Bit"], k:0,
+    e:"SHA-1 liefert 160 Bit; MD5 nur 128 Bit – beide gelten als unsicher.", t:"Diese Zahl ist genau 32 Bit länger als bei MD5." },
+  { c:"Hash-Funktionen", q:"Warum wird vom Einsatz von MD5 abgeraten?",
+    a:["Es gibt bekannte Schwachstellen wie den Geburtstagsangriff","Die Berechnung dauert für moderne Systeme viel zu lange","Der Algorithmus ist geheim und daher nicht überprüfbar","Die Ausgabelänge variiert je nach Größe der Eingabe"], k:0,
+    e:"MD5 hat Schwachstellen (Geburtstagsangriff) und gilt als gebrochen.", t:"Es geht nicht um Geschwindigkeit oder Geheimhaltung, sondern um mathematisch nachgewiesene Kollisionen." },
+  { c:"Hash-Funktionen", q:"Was bedeutet Kollisionsfreiheit bei Hash-Funktionen?",
+    a:["Verschiedene Texte dürfen nicht denselben Hashwert haben","Gleiche Texte müssen verschiedene Hashwerte ergeben","Der Hashwert darf keine doppelten Bytes enthalten","Zwei Systeme dürfen niemals gleichzeitig hashen"], k:0,
+    e:"Unterschiedlichen Texten darf nicht derselbe Hashwert zugeordnet sein.", t:"Überlege, was „Kollision“ im Straßenverkehr bedeutet – zwei verschiedene Dinge treffen aufeinander." },
+  { c:"Hash-Funktionen", q:"Wie lang ist ein MD5-Hashwert?",
+    a:["128 Bit","160 Bit","256 Bit","64 Bit"], k:0,
+    e:"MD5 = 128 Bit; SHA-1 = 160 Bit.", t:"Diese Zahl ist genau halb so groß wie bei SHA-256." },
+  { c:"Hash-Funktionen", q:"Welche Varianten gehören zu SHA-2?",
+    a:["SHA-256, SHA-384 und SHA-512","SHA-64, SHA-128 und SHA-160","SHA-1, SHA-1a und SHA-1b","MD4, MD5 und RIPEMD-160"], k:0,
+    e:"SHA-2 bietet variable Längen über 160 Bit; NIST empfiehlt den Wechsel von SHA-1.", t:"Die Zahlen in den Namen geben direkt die Ausgabelänge in Bit an." },
+  { c:"Hash-Funktionen", q:"Was unterscheidet SHA-3 von SHA-2?",
+    a:["Ein neuer, signifikant anderer Algorithmus","Nur eine verdoppelte Ausgabelänge","Nur eine höhere Anzahl an Runden","Nur ein größerer Eingabepuffer"], k:0,
+    e:"SHA-3 (Ausschreibung 2012) basiert auf einem grundlegend neuen Verfahren.", t:"Es ist nicht einfach eine Weiterentwicklung von SHA-2, sondern beruht auf einem anderen Konstruktionsprinzip." },
+  { c:"Hash-Funktionen", q:"Was ist ein „Pepper“ bzw. HMAC bei der Passwortspeicherung?",
+    a:["Der Hash wird mit einem geheimen Schlüssel kombiniert","Das Passwort wird vor dem Hashen zweimal gehasht","Der Hashwert wird zufällig auf Server verteilt","Das Passwort wird zusätzlich symmetrisch chiffriert"], k:0,
+    e:"Pepper/HMAC: Hash aus Zeichenkette + geheimem Schlüssel – zusätzlich zum Salt.", t:"Zusätzlich zum öffentlichen Salt kommt hier eine geheime Zutat ins Spiel." },
+  { c:"Hash-Funktionen", q:"Wie machen Hashes eine Blockchain fälschungssicher?",
+    a:["Jedes Ereignis wird mit einem Hashwert versehen","Jede Transaktion wird asymmetrisch verschlüsselt","Alle Blöcke werden zentral gespiegelt gespeichert","Die Kette wird täglich von einer CA neu signiert"], k:0,
+    e:"Jedes Ereignis erhält einen Hash – Änderungen fallen sofort auf.", t:"Jeder Block/jede Transaktion bekommt eine Art digitalen Fingerabdruck – Änderungen würden diesen sofort verändern." },
+  { c:"Hash-Funktionen", q:"Wofür wird HMAC im Routing eingesetzt?",
+    a:["Zur Authentifizierung von Routing-Updates (z. B. OSPF)","Zur Verschlüsselung der kompletten Routingtabellen","Zur Komprimierung besonders großer Routing-Pakete","Zur Priorisierung wichtiger Routen im Netzwerk"], k:0,
+    e:"HMAC authentifiziert Routing-Updates, z. B. bei OSPF.", t:"Es geht darum, sicherzustellen, dass eine Routing-Nachricht wirklich vom echten Router stammt." },
+  { c:"Hash-Funktionen", q:"Warum sind MD5, SHA-1 und SHA-256 anfällig für Brute-Force-Angriffe?",
+    a:["Sie sind auf Geschwindigkeit und Effizienz optimiert","Sie verwenden intern viel zu kurze Blocklängen","Sie erzeugen leicht vorhersagbare Zwischenwerte","Sie basieren alle auf demselben Startzufallswert"], k:0,
+    e:"Schnelle Hashes lassen sich mit moderner Hardware massenhaft durchprobieren.", t:"Genau die Eigenschaft, die diese Hashes praktisch macht, macht sie auch leicht massenhaft durchprobierbar." },
+
+  // ---------- Signaturen & PKI ----------
+  { c:"Signaturen & PKI", q:"Wie wird eine digitale Signatur erstellt?",
+    a:["Hash der Nachricht mit dem privaten Schlüssel verschlüsseln","Nachricht komplett mit dem öffentlichen Schlüssel codieren","Hash der Nachricht an eine Zertifizierungsstelle übertragen","Nachricht mit einem geheimen Session-Key unterschreiben"], k:0,
+    e:"Der Message-Digest wird mit dem Private Key des Absenders verschlüsselt.", t:"Zuerst wird ein kurzer Fingerabdruck der Nachricht erzeugt – erst danach kommt ein Schlüssel des Senders ins Spiel." },
+  { c:"Signaturen & PKI", q:"Was beweist eine digitale Signatur NICHT?",
+    a:["Die Vertraulichkeit des übertragenen Inhalts","Die Integrität der übertragenen Nachricht","Die Authentizität des Urhebers der Daten","Die Nichtabstreitbarkeit durch den Absender"], k:0,
+    e:"Signaturen sichern Integrität/Authentizität/Verbindlichkeit – verschlüsseln aber nichts.", t:"Signaturen sichern Herkunft und Unversehrtheit – lesen kann die Nachricht trotzdem jeder." },
+  { c:"Signaturen & PKI", q:"Welche Aufgabe hat eine Certification Authority (CA)?",
+    a:["Sie stellt Zertifikate aus und signiert diese","Sie speichert die privaten Schlüssel aller Nutzer","Sie verschlüsselt den Datenverkehr der Teilnehmer","Sie vergibt die IP-Adressen im Unternehmensnetz"], k:0,
+    e:"Die CA zertifiziert öffentliche Schlüssel und erstellt Sperrlisten (CRL).", t:"Der Name der Stelle beschreibt fast wörtlich ihre Hauptaufgabe: Zertifikate ausstellen." },
+  { c:"Signaturen & PKI", q:"Was ist eine CRL (Certificate Revocation List)?",
+    a:["Eine Liste gesperrter, nicht mehr gültiger Zertifikate","Eine Liste aller jemals ausgestellten CA-Zertifikate","Eine Liste vertrauenswürdiger Root-Zertifizierungsstellen","Eine Liste erlaubter Algorithmen für digitale Signaturen"], k:0,
+    e:"Die CA veröffentlicht regelmäßig Sperrlisten, die Clients (z. B. Browser) auswerten.", t:"Revocation bedeutet Widerruf – was für eine Liste enthält widerrufene Dinge?" },
+  { c:"Signaturen & PKI", q:"Welches Vertrauensmodell nutzt OpenPGP?",
+    a:["Web of Trust – dezentral durch gegenseitiges Signieren","Hierarchical Trust – zentral über Zertifikatsketten","Direct Trust – ausschließlich persönliche Übergabe","Zero Trust – grundsätzlich keinem Schlüssel vertrauen"], k:0,
+    e:"Beim Web of Trust bestätigen Teilnehmer die Echtheit fremder Schlüssel per Unterschrift.", t:"Bei diesem Modell bestätigen sich Teilnehmer gegenseitig, es gibt keine zentrale Behörde." },
+  { c:"Signaturen & PKI", q:"Was passiert, wenn die Root CA kompromittiert wird?",
+    a:["Die gesamte zertifikatbasierte Sicherheit ist gefährdet","Nur einzelne Benutzer-Zertifikate werden dabei ungültig","Die Sub-CAs übernehmen automatisch alle ihre Aufgaben","Es müssen lediglich neue Sperrlisten verteilt werden"], k:0,
+    e:"Die Root CA ist die vertrauenswürdigste Instanz – ihr Fall gefährdet die ganze PKI.", t:"Die Root CA steht ganz oben in der Vertrauenskette – was passiert, wenn die oberste Instanz nicht mehr vertrauenswürdig ist?" },
+  { c:"Signaturen & PKI", q:"Wo wird in einer PKI ein Zertifikat beantragt?",
+    a:["Bei der Registrierungsstelle (RA)","Beim Zeitstempeldienst (TSA)","Beim Verzeichnisdienst (LDAP)","Bei der Sperrstelle per Hotline"], k:0,
+    e:"Die RA ist die Anmeldestelle für Zertifikatsanträge.", t:"Der Name der Stelle enthält das Wort Registrierung." },
+  { c:"Signaturen & PKI", q:"Was ist der erste Schritt beim Erstellen einer digitalen Signatur?",
+    a:["Aus der Klartextnachricht wird ein Digest erstellt","Die Nachricht wird mit dem Public Key verschlüsselt","Die CA wird um eine Signaturbestätigung gebeten","Ein Zeitstempel wird an die Nachricht angehängt"], k:0,
+    e:"Erst der Hash (Digest), dann Verschlüsselung mit dem privaten Schlüssel des Absenders.", t:"Bevor überhaupt verschlüsselt wird, muss erst ein kompakter Fingerabdruck der Nachricht berechnet werden." },
+  { c:"Signaturen & PKI", q:"Womit entschlüsselt der Empfänger den signierten Digest?",
+    a:["Mit dem öffentlichen Schlüssel des Absenders","Mit dem privaten Schlüssel des Absenders","Mit dem öffentlichen Schlüssel des Empfängers","Mit einem gemeinsamen Sitzungsschlüssel"], k:0,
+    e:"Der Public Key des Absenders entschlüsselt – so ist der Urheber bewiesen.", t:"Da der Absender mit seinem privaten Schlüssel signiert hat, braucht man zum Prüfen dessen Gegenstück." },
+  { c:"Signaturen & PKI", q:"Welche gemeinsame Ursache haben die vier PKI-Probleme?",
+    a:["Ein öffentlicher Schlüssel ist nur eine Bit-Folge ohne Zusatzinfo","Private Schlüssel lassen sich beliebig oft unbemerkt kopieren","Zertifikate sind ohne Internetzugang grundsätzlich nicht prüfbar","Signaturen veralten bereits nach wenigen Monaten automatisch"], k:0,
+    e:"Man sieht einem Schlüssel weder Besitzer, Sperrung noch Policy an.", t:"Einem reinen Zahlenwert sieht man weder Besitzer noch Status an – deshalb braucht es Zertifikate." },
+  { c:"Signaturen & PKI", q:"Was ist NICHT Bestandteil eines digitalen Zertifikats?",
+    a:["Der private Schlüssel des Besitzers","Der öffentliche Schlüssel des Besitzers","Die digitale Signatur der ausstellenden CA","Die Gültigkeitsdauer des Zertifikats"], k:0,
+    e:"Der private Schlüssel bleibt immer geheim beim Besitzer (im PSE).", t:"Was muss unbedingt geheim beim Besitzer bleiben und würde daher nie in einem öffentlich einsehbaren Dokument stehen?" },
+  { c:"Signaturen & PKI", q:"Wer entwickelte PGP (Pretty Good Privacy)?",
+    a:["Phil Zimmermann","Ronald Rivest","Bruce Schneier","Whitfield Diffie"], k:0,
+    e:"PGP (Anfang der 90er) wurde Grundlage des OpenPGP-Standards.", t:"Der Vorname des Entwicklers beginnt mit Phil." },
+  { c:"Signaturen & PKI", q:"Welches Vertrauensmodell nutzt der PKI-Standard PKIX/X.509?",
+    a:["Hierarchical Trust mit Zertifikatsketten","Web of Trust mit gegenseitigem Signieren","Direct Trust mit persönlicher Übergabe","Marginal Trust mit zwei Unterschriften"], k:0,
+    e:"PKIX (IETF) ist zentral-hierarchisch; OpenPGP nutzt das Web of Trust.", t:"Im Gegensatz zum Web of Trust gibt es hier eine klare Baumstruktur mit Zertifikatsketten." },
+  { c:"Signaturen & PKI", q:"Was macht ein Zeitstempeldienst (TSA) in einer PKI?",
+    a:["Er signiert Dokumente zusammen mit Datum und Uhrzeit","Er verteilt die Sperrlisten an alle angemeldeten Clients","Er erzeugt die Schlüsselpaare für die neuen Teilnehmer","Er synchronisiert die Systemuhren aller PKI-Server"], k:0,
+    e:"TSA nutzt das Protokoll TSP (RFC 3161) – z. B. für Urheberschaftsnachweise.", t:"Der englische Begriff für „Zeitstempel“ steckt im Namen des Dienstes." },
+  { c:"Signaturen & PKI", q:"Was ist ein Personal Security Environment (PSE)?",
+    a:["Die Umgebung, in der der private Schlüssel gespeichert ist","Ein geschützter Raum für die Server des Trust Centers","Eine Richtlinie für den Umgang mit fremden Zertifikaten","Ein Prüfverfahren für die Stärke von Benutzerpasswörtern"], k:0,
+    e:"Hardware-PSE (Smartcard/Token mit PIN), Software-PSE oder Roaming-PSE.", t:"Es geht um den geschützten Aufbewahrungsort einer sensiblen Komponente, nicht um einen physischen Raum." },
+  { c:"Signaturen & PKI", q:"Worüber greifen Clients meist auf den Zertifikate-Server einer PKI zu?",
+    a:["Per LDAP auf den Verzeichnisdienst","Per FTP auf den zentralen Datei-Server","Per SNMP auf die Managementkonsole","Per SMTP auf den zentralen Mail-Gateway"], k:0,
+    e:"Das Certificate Repository hält Zertifikate/Sperrlisten bereit – Zugriff meist per LDAP (X.500).", t:"Dieses Protokoll wird typischerweise für Verzeichnisdienste genutzt (denk an X.500)." },
+  { c:"Signaturen & PKI", q:"Was ermöglicht eine Cross-Zertifizierung?",
+    a:["Vertrauen zwischen zwei getrennten Zertifikatshierarchien","Ausstellen von Zertifikaten ohne jegliche Registrierung","Verlängern abgelaufener Zertifikate ohne einen Neuantrag","Signieren von Software durch mehrere Herausgeber parallel"], k:0,
+    e:"Zertifizierung zwischen zwei „Bäumen“ verbindet getrennte PKI-Hierarchien.", t:"Stell dir zwei völlig unabhängige PKI-Welten vor, die sich gegenseitig als glaubwürdig akzeptieren sollen – wie nennt man diese gegenseitige Anerkennung?" },
+  { c:"Signaturen & PKI", q:"Welcher ist ein typischer Grund für einen Eintrag in die CRL?",
+    a:["Ein Mitarbeiter scheidet aus dem Unternehmen aus","Ein Zertifikat wird besonders häufig genutzt","Eine CA stellt ein neues Wurzelzertifikat aus","Ein Server wird auf neue Hardware umgezogen"], k:0,
+    e:"Auch: Private Key kompromittiert/verloren, Maildomäne geändert, CA kompromittiert.", t:"Denk an einen typischen betrieblichen Anlass, bei dem ein Zugang plötzlich nicht mehr benötigt wird." },
+
+  // ---------- Replay, TLS, VPN & IPSec ----------
+  { c:"Sichere Übertragung", q:"Wie schützt man sich vor Replay-Attacken?",
+    a:["Mit Zeitstempeln und Nonces in den Nachrichten","Mit längeren Schlüsseln bei der Verschlüsselung","Mit einer zusätzlichen Firewall vor dem Server","Mit regelmäßigen Backups aller Übertragungen"], k:0,
+    e:"Zeitstempel und Nonces machen jede Nachricht einmalig und erkennbar alt.", t:"Es müssen Mechanismen her, die jede Nachricht einmalig und zeitlich verortbar machen." },
+  { c:"Sichere Übertragung", q:"Wo ist SSL/TLS im Schichtenmodell angesiedelt?",
+    a:["Zwischen Anwendungs- und Transportschicht","Direkt auf der Vermittlungsschicht (Layer 3)","Auf der Sicherungsschicht unterhalb von IP","In der physikalischen Schicht des Netzwerks"], k:0,
+    e:"TLS liegt zwischen Anwendungs- und Transportschicht und lässt untere Schichten unberührt.", t:"Es liegt „mittendrin“ im Schichtenmodell, näher an der Anwendung als an der reinen Datenübertragung." },
+  { c:"Sichere Übertragung", q:"Auf welcher OSI-Schicht arbeitet IPSec?",
+    a:["Layer 3 – der Vermittlungsschicht","Layer 7 – der Anwendungsschicht","Layer 4 – der Transportschicht","Layer 2 – der Sicherungsschicht"], k:0,
+    e:"IPSec sichert auf IP-Ebene (Layer 3) und ist für Anwendungen transparent.", t:"Es sichert auf IP-Ebene – also der Schicht, die für Adressierung und Routing zuständig ist." },
+  { c:"Sichere Übertragung", q:"Was bietet der Authentication Header (AH) von IPSec NICHT?",
+    a:["Verschlüsselung der übertragenen Daten","Authentifizierung des Datenabsenders","Integritätsschutz der Datenpakete","Schutz vor wiederholten Replay-Angriffen"], k:0,
+    e:"AH (IP-Protokoll 51) authentifiziert und sichert Integrität – verschlüsselt aber nicht (das macht ESP).", t:"Authentication Header – der Name verrät schon, wofür er zuständig ist (und wofür nicht)." },
+  { c:"Sichere Übertragung", q:"Welchen Port nutzt IKE für den Schlüsseltausch?",
+    a:["UDP-Port 500","TCP-Port 443","UDP-Port 123","TCP-Port 1723"], k:0,
+    e:"IKE (Internet Key Exchange) nutzt UDP-Port 500; ESP/AH sind IP-Protokolle 50/51.", t:"Die Portnummer ist eine runde, dreistellige Zahl." },
+  { c:"Sichere Übertragung", q:"Was kennzeichnet den IPSec-Tunnelmodus?",
+    a:["Das komplette IP-Paket wird verschlüsselt und neu verpackt","Nur die Nutzdaten werden ohne den Header verschlüsselt","Die Pakete werden unverschlüsselt, aber signiert gesendet","Jedes Paket erhält lediglich eine zusätzliche Prüfsumme"], k:0,
+    e:"Im Tunnelmodus sind nur die Gateway-Adressen sichtbar – ideal für Site-to-Site-VPNs.", t:"Im Gegensatz zum Transportmodus wird hier auch der ursprüngliche IP-Header versteckt." },
+  { c:"Sichere Übertragung", q:"Warum wird vom VPN-Protokoll PPTP dringend abgeraten?",
+    a:["Es hat erhebliche kryptografische Mängel","Es funktioniert nur mit IPv6-Verbindungen","Es benötigt teure spezielle VPN-Hardware","Es unterstützt keine Authentifizierung"], k:0,
+    e:"PPTP (MPPE/RC4) gilt wegen erheblicher Krypto-Mängel als unsicher.", t:"Es geht um die Qualität der verwendeten Verschlüsselung (MPPE/RC4), nicht um Hardware- oder IPv6-Anforderungen." },
+  { c:"Sichere Übertragung", q:"Was ist die Grundidee eines VPN?",
+    a:["Kryptografisch gesicherte Daten über das öffentliche Internet leiten","Firmendaten ausschließlich über gemietete Standleitungen senden","Alle Zweigstellen direkt per Funkstrecke miteinander verbinden","Den Datenverkehr über einen zentralen Proxyserver filtern"], k:0,
+    e:"Ein VPN nutzt den günstigen Internetzugang und schützt die Daten mit Kryptografie.", t:"Es nutzt eine günstige, bereits vorhandene Infrastruktur und sichert sie zusätzlich kryptografisch ab." },
+  { c:"Sichere Übertragung", q:"Wann und wo wurde TLS 1.0 veröffentlicht?",
+    a:["1999 in RFC 2246","1994 in RFC 1918","2001 in FIPS-197","1996 in RFC 2069"], k:0,
+    e:"Das von Netscape entwickelte SSL wurde 1999 als TLS 1.0 standardisiert.", t:"Das Jahr liegt kurz vor der Jahrtausendwende." },
+  { c:"Sichere Übertragung", q:"Was teilt der Client im ersten Schritt des SSL/TLS-Handshakes mit?",
+    a:["Die höchste von ihm unterstützte SSL/TLS-Version","Den fertig generierten geheimen Sitzungsschlüssel","Sein eigenes Zertifikat samt privatem Schlüssel","Die Liste aller bisher besuchten sicheren Server"], k:0,
+    e:"Client nennt Version (optional Kompression); Server antwortet mit der höchsten gemeinsamen.", t:"Es ist der allererste Schritt im Handshake – noch bevor irgendein Schlüssel im Spiel ist." },
+  { c:"Sichere Übertragung", q:"Wer erzeugt bei SSL/TLS den Sitzungsschlüssel und wie wird er übertragen?",
+    a:["Der Client – verschlüsselt mit dem Public Key des Servers","Der Server – verschlüsselt mit dem Public Key des Clients","Beide gemeinsam – über einen separaten sicheren Kanal","Die CA – signiert und an beide Partner sicher verteilt"], k:0,
+    e:"Der Client generiert den Session Key und sendet ihn mit dem Server-Public-Key verschlüsselt.", t:"Wer den Schlüssel erzeugt, verschlüsselt ihn anschließend mit dem öffentlichen Schlüssel der Gegenseite." },
+  { c:"Sichere Übertragung", q:"Welche VPN-Topologien gibt es?",
+    a:["Site-to-Site, End-to-Site und End-to-End","Stern-, Ring- und vermaschte Topologie","Simplex-, Duplex- und Halbduplex-Modus","Trunk-, Access- und Hybrid-Verbindung"], k:0,
+    e:"Dazu die Betriebsarten Transport- und Tunnelmodus.", t:"Die Namen beschreiben, welche Art von „Enden“ (ganze Netze oder einzelne Geräte) verbunden werden." },
+  { c:"Sichere Übertragung", q:"Wie wird ein End-to-Site-VPN auch genannt?",
+    a:["Remote Access VPN","Extranet VPN","Backbone VPN","Transit VPN"], k:0,
+    e:"End-to-Site verbindet einzelne Clients (z. B. Außendienst) mit dem Firmennetz.", t:"Denk an einen einzelnen Mitarbeiter im Homeoffice, der sich mit dem Firmennetz verbindet." },
+  { c:"Sichere Übertragung", q:"Welche IP-Protokollnummer hat ESP?",
+    a:["50","51","47","500"], k:0,
+    e:"ESP = 50, AH = 51, GRE = 47; IKE nutzt UDP-Port 500.", t:"Diese Nummer ist eine gerade Zahl, eins kleiner als die von AH." },
+  { c:"Sichere Übertragung", q:"Zu welchem Rahmenwerk gehört IKE?",
+    a:["Zu ISAKMP","Zu OpenPGP","Zu RADIUS","Zu X.509"], k:0,
+    e:"IKE (Internet Key Exchange) ist Teil von ISAKMP und übernimmt das Schlüsselmanagement.", t:"Dieses Rahmenwerk kümmert sich allgemein um das Aushandeln und Verwalten von Sicherheitsassoziationen." },
+  { c:"Sichere Übertragung", q:"Welche Funktion hat GRE (Generic Routing Encapsulation)?",
+    a:["Es kapselt andere Protokolle und tunnelt sie über IP","Es verschlüsselt Pakete mit einer starken Stromchiffre","Es authentifiziert Router gegenseitig über Zertifikate","Es komprimiert die Nutzdaten vor jeder Übertragung"], k:0,
+    e:"GRE (IP-Protokoll 47, Cisco): z. B. PPTP-VPNs oder IPv6-über-IPv4 – ohne Verschlüsselung.", t:"Es verpackt fremde Protokolle in IP-Pakete, verschlüsselt dabei aber selbst nichts." },
+  { c:"Sichere Übertragung", q:"Über welchen Port läuft die PPTP Control Connection?",
+    a:["TCP-Port 1723","UDP-Port 500","TCP-Port 443","UDP-Port 1701"], k:0,
+    e:"Steuerung über TCP 1723, Datentransport per GREv2.", t:"Die Zahl liegt im Bereich der registrierten Ports, deutlich über 1000." },
+  { c:"Sichere Übertragung", q:"Wie lang ist der Schlüssel der Diffie-Hellman-Gruppe 2?",
+    a:["1024 Bit","768 Bit","1536 Bit","2048 Bit"], k:0,
+    e:"Gruppe 1 = 768, Gruppe 2 = 1024, Gruppe 5 = 1536 Bit.", t:"Gruppe 1 hat 768 Bit, Gruppe 5 hat 1536 Bit – die gesuchte Zahl liegt genau dazwischen." },
+  { c:"Sichere Übertragung", q:"Wie lange lebt eine ISAKMP-SA standardmäßig?",
+    a:["86400 Sekunden (24 h)","3600 Sekunden (1 h)","604800 Sekunden (7 d)","300 Sekunden (5 min)"], k:0,
+    e:"Standard-Lebensdauer der ISAKMP-SA: 86400 s = 24 Stunden.", t:"Rechne die Sekunden eines vollen Tages aus." },
+  { c:"Sichere Übertragung", q:"Was definiert die Crypto-ACL beim Site-to-Site-VPN?",
+    a:["Welcher Datenverkehr per IPSec gesichert wird","Welche Benutzer sich am VPN anmelden dürfen","Welche Verschlüsselungsverfahren erlaubt sind","Welche Routen in den Tunnel eingespeist werden"], k:0,
+    e:"Sie muss beim Remote Peer spiegelverkehrt sein; „any“ ist nicht erlaubt.", t:"Sie legt fest, welcher Verkehr geschützt werden soll – nicht, wer sich anmelden darf." },
+  { c:"Sichere Übertragung", q:"Wofür steht PFS bei IPSec?",
+    a:["Perfect Forward Secrecy","Packet Filter Standard","Private File Security","Public Frame Service"], k:0,
+    e:"PFS sorgt dafür, dass kompromittierte Schlüssel keine alten Sitzungen gefährden.", t:"Die Abkürzung besteht aus drei englischen Wörtern rund um „perfekt“ und „vorwärts“." },
+  { c:"Sichere Übertragung", q:"Was sollte man bei Änderungen an einer laufenden IPSec-Konfiguration zuerst tun?",
+    a:["Bestehende SAs löschen mit „clear crypto sa“","Den Router sofort vollständig neu starten","Die Firewall vorübergehend ganz deaktivieren","Alle Interfaces administrativ herunterfahren"], k:0,
+    e:"Erst clear crypto sa, dann Diagnose mit show crypto isakmp/ipsec sa.", t:"Man sollte den alten Zustand erst bereinigen, bevor man mit der Diagnose beginnt – nicht gleich neu starten." },
+  { c:"Sichere Übertragung", q:"Warum genügt es nicht, an der Firewall die TCP/UDP-Ports 50 und 51 freizugeben?",
+    a:["ESP und AH sind IP-Protokolle und keine Ports","Diese Ports sind fest für DNS-Anfragen reserviert","IPSec wechselt seine Ports bei jeder neuen Sitzung","Die Portnummern gelten nur für IPv6-Datenverkehr"], k:0,
+    e:"50/51 sind IP-Protokollnummern – die Firewall muss diese IP-Protokolle weiterleiten.", t:"Der Unterschied zwischen einer Portnummer und einer Protokollnummer ist hier entscheidend." },
+  { c:"Sichere Übertragung", q:"Was ist der Nachteil des IPSec-Transportmodus?",
+    a:["Absender- und Empfänger-IP bleiben im Header sichtbar","Die Nutzdaten werden gar nicht verschlüsselt übertragen","Er funktioniert nur zwischen zwei echten VPN-Gateways","Er verdoppelt die Größe jedes übertragenen Pakets"], k:0,
+    e:"Der Original-IP-Header bleibt erhalten – die Kommunikationspartner sind erkennbar.", t:"Nur die Nutzdaten werden geschützt – wer mit wem kommuniziert, bleibt weiterhin erkennbar." },
+  { c:"Sichere Übertragung", q:"Wofür eignet sich IPSec besser als SSL/TLS?",
+    a:["Für transparente Site-to-Site-Kopplungen auf Netzebene","Für die Absicherung einzelner HTTP-Verbindungen","Für die Verschlüsselung von E-Mails an Endkunden","Für das Signieren einzelner Dokumente im Browser"], k:0,
+    e:"IPSec: Layer 3, transparent für Anwendungen; TLS: anwendungsnah (HTTPS).", t:"Es arbeitet auf einer tieferen Netzwerkschicht als TLS und ist für Anwendungen völlig unsichtbar." },
+
+  // ---------- Verfügbarkeit ----------
+  { c:"Verfügbarkeit", q:"Welche Aussage über RAID ist korrekt?",
+    a:["RAID schützt vor Plattenausfall, ersetzt aber kein Backup","RAID ersetzt ein Backup, schützt aber nicht vor Ausfällen","RAID beschleunigt nur Zugriffe und bietet keinen Schutz","RAID sichert Daten automatisch an einem zweiten Standort"], k:0,
+    e:"RAID hilft nur bei vereinzelten Festplattenausfällen – Backups bleiben Pflicht.", t:"RAID hilft nur bei einem bestimmten Fehlerfall (Festplatte kaputt) – nicht bei Löschfehlern oder Ransomware." },
+  { c:"Verfügbarkeit", q:"Welche Maßnahme erhöht die Verfügbarkeit eines Systems?",
+    a:["Redundante Server, Netzteile und Verbindungen","Möglichst viele Single Points of Failure","Zentralisierung aller Dienste auf einem Host","Abschalten der Überwachung durch Watchdogs"], k:0,
+    e:"Redundanz (Cluster, RAID, doppelte Netzteile, VRRP) vermeidet Ausfälle.", t:"Das Gegenteil von „Single Point of Failure“ – mehrfach vorhandene Komponenten." },
+  { c:"Verfügbarkeit", q:"Welches Protokoll sichert Verfügbarkeit auf Layer 3 bei redundanten Routern?",
+    a:["VRRP","RSTP","LDAP","SNMP"], k:0,
+    e:"VRRP = Verfügbarkeitsprotokoll auf Layer 3; Spanning Tree (RSTP) sichert Layer 2.", t:"Dieses Protokoll sorgt für einen redundanten, virtuellen Standard-Router." },
+  { c:"Verfügbarkeit", q:"Welcher Standard beschreibt Link Aggregation (redundante Layer-1-Verbindungen)?",
+    a:["IEEE 802.3ad","IEEE 802.11n","IEEE 802.1X","IEEE 802.15"], k:0,
+    e:"Link Aggregation nach IEEE 802.3ad bündelt Verbindungen redundant.", t:"Die Norm gehört zur 802.3-Familie, die für Ethernet zuständig ist." },
+  { c:"Verfügbarkeit", q:"Was ist ein „Watchdog“?",
+    a:["Hard- oder Software zur Überwachung des Systems","Ein Filter gegen eingehende Schadsoftware","Ein Alarmsystem für den Serverraum-Zutritt","Ein Dienst zum Verteilen von Backup-Daten"], k:0,
+    e:"Watchdogs überwachen Systeme und lösen bei Störungen Aktionen aus.", t:"Der englische Name („Wachhund“) beschreibt bildlich die Funktion." },
+
+  // ---------- Malware ----------
+  { c:"Malware", q:"Was unterscheidet einen Wurm von einem Virus?",
+    a:["Er verbreitet sich selbstständig ohne Benutzeraktion","Er benötigt immer ein Wirtsprogramm zum Ausführen","Er verschlüsselt grundsätzlich die Daten der Opfer","Er befällt ausschließlich Server in Rechenzentren"], k:0,
+    e:"Würmer nutzen Netzwerk-Schwachstellen eigenständig – Viren brauchen menschliche Hilfe.", t:"Im Gegensatz zum Virus braucht er kein Wirtsprogramm und keinen Klick des Nutzers." },
+  { c:"Malware", q:"Was kennzeichnet ein Trojanisches Pferd?",
+    a:["Es wirkt legitim, führt aber im Hintergrund Schadcode aus","Es repliziert sich selbstständig über Netzwerklücken","Es verschlüsselt sofort alle erreichbaren Festplatten","Es zeigt lediglich unerwünschte Werbung im Browser"], k:0,
+    e:"Trojaner tarnen sich als nützliche Software (oft in Spielen) und nutzen die Benutzerrechte.", t:"Denk an die griechische Sage – etwas scheinbar Nützliches von außen, das im Inneren eine Überraschung versteckt." },
+  { c:"Malware", q:"Was macht Ransomware?",
+    a:["Sie verschlüsselt Daten und erpresst Lösegeld","Sie protokolliert heimlich alle Tastatureingaben","Sie versteckt Angreifer dauerhaft im System","Sie analysiert besuchte Websites für Werbung"], k:0,
+    e:"Ransomware verschlüsselt Daten und fordert Lösegeld für die Freigabe.", t:"Der Name setzt sich aus dem englischen Wort für Lösegeld und „-ware“ zusammen." },
+  { c:"Malware", q:"Welche drei Komponenten hat ein Wurm?",
+    a:["Exploit, Ausbreitungsmechanismus und Payload","Dropper, Verschlüsselung und Signaturmodul","Scanner, Rootkit und Fernsteuerungsmodul","Loader, Keylogger und Tarnkomponente"], k:0,
+    e:"Schwachstelle ausnutzen (Exploit), replizieren, Schadcode ausführen (Payload).", t:"Erst muss eine Lücke ausgenutzt werden, dann folgt die Verbreitung, dann die eigentliche Schadwirkung." },
+  { c:"Malware", q:"Was ist ein Rootkit?",
+    a:["Software, die ein Eindringen verbirgt und privilegierten Zugriff gewährt","Software, die Popup-Werbung anzeigt und das Surfverhalten auswertet","Software, die Anwender mit erfundenen Warnmeldungen verängstigt","Software, die sich an andere Programme anhängt und sie infiziert"], k:0,
+    e:"Rootkits verbergen das Eindringen und sichern dem Angreifer privilegierten Zugriff.", t:"Der Name enthält „Root“ – es geht um versteckten Zugriff mit den höchsten Systemrechten." },
+  { c:"Malware", q:"Wie schnell verbreitete sich der Wurm Code Red 2001?",
+    a:["Über 300.000 Server in rund 19 Stunden","Etwa 10.000 Server in ungefähr 5 Tagen","Rund 1 Million Server in nur 10 Minuten","Circa 50.000 Server in etwa 3 Wochen"], k:0,
+    e:"Würmer verbreiten sich extrem schnell (weiteres Beispiel: SQL Slammer 2003).", t:"Es war eine der schnellsten Wurm-Verbreitungen ihrer Zeit – die Serverzahl liegt im sechsstelligen Bereich." },
+  { c:"Malware", q:"Welche vier Phasen umfasst die Wurm-Abwehr?",
+    a:["Containment, Inoculation, Quarantäne, Treatment","Detection, Analysis, Response und Recovery","Scanning, Blocking, Logging und Reporting","Backup, Restore, Patching und Hardening"], k:0,
+    e:"Eindämmen, „impfen“ (patchen), isolieren, bereinigen.", t:"Die vier Phasen folgen der Logik einer echten Seuchenbekämpfung: eindämmen, impfen, isolieren, behandeln." },
+  { c:"Malware", q:"Was bedeutet „Inoculation“ bei der Wurm-Abwehr?",
+    a:["Gesunde Systeme werden gepatcht und aktualisiert","Infizierte Systeme werden vom Netz genommen","Das Netzwerk wird in kleine Segmente unterteilt","Befallene Systeme werden komplett neu installiert"], k:0,
+    e:"Impfung = Patches/Updates für noch gesunde Systeme.", t:"Der Begriff kommt aus der Medizin und bedeutet „impfen“ – wer wird geimpft, die Kranken oder die Gesunden?" },
+  { c:"Malware", q:"Was macht Spyware?",
+    a:["Sie sammelt ohne Zustimmung Informationen über Nutzer","Sie verschlüsselt sämtliche Daten für eine Erpressung","Sie zeigt aggressive Werbefenster im Browser an","Sie löscht gezielt Systemdateien beim Hochfahren"], k:0,
+    e:"Spyware: Systemmonitore, Tracking-Cookies, Keylogger.", t:"Der Name enthält „Spy“ – es geht ums heimliche Ausspionieren des Nutzerverhaltens." },
+  { c:"Malware", q:"Was ist Scareware?",
+    a:["Software, die Nutzer mit Angst zu Handlungen drängt","Software, die Tastatureingaben heimlich aufzeichnet","Software, die Rechner in ein Botnetz eingliedert","Software, die Sicherheitslücken automatisch sucht"], k:0,
+    e:"Scareware nutzt Social Engineering über Angst (z. B. falsche Virenwarnungen).", t:"Der Name enthält das englische Wort für „Angst einjagen“." },
+  { c:"Malware", q:"Wie verbreiten sich Viren heute am häufigsten?",
+    a:["Über E-Mails","Über USB-Sticks","Über CD-ROMs","Über Bluetooth"], k:0,
+    e:"Häufigster Verbreitungsweg ist heute die E-Mail.", t:"Denk an den heute mit Abstand meistgenutzten Kanal für Anhänge und Links." },
+
+  // ---------- Angriffe ----------
+  { c:"Angriffe", q:"Was passiert bei einem SYN-Flood-Angriff?",
+    a:["Viele Handshakes werden begonnen, aber nie abgeschlossen","Überlange Ping-Pakete überschreiten die maximale MTU","Fehlerhafte Paketfragmente stürzen das Zielsystem ab","Echo-Anfragen gehen an die Broadcast-Adresse des Netzes"], k:0,
+    e:"Gespoofte SYN-Anfragen ohne finales ACK blockieren die Ressourcen des Servers.", t:"Der Angriff nutzt die erste Phase des TCP-Verbindungsaufbaus aus, ohne sie jemals abzuschließen." },
+  { c:"Angriffe", q:"Wie funktioniert ein Smurf-Angriff?",
+    a:["ICMP-Echo an Broadcast-Adressen mit gefälschtem Absender","TCP-SYN-Pakete an sämtliche Ports eines einzelnen Hosts","DNS-Anfragen mit absichtlich fehlerhaften Prüfsummen","Fragmentierte IP-Pakete mit falschem Fragment-Offset"], k:0,
+    e:"Alle Hosts antworten auf den Broadcast-Ping – das Opfer (gefälschte Quelle) wird geflutet.", t:"Viele Hosts antworten gleichzeitig auf eine gefälschte Broadcast-Anfrage – das Opfer wird von den Antworten überflutet." },
+  { c:"Angriffe", q:"Was ist „Vishing“?",
+    a:["Phishing über das Telefon","Phishing über soziale Medien","Durchsuchen von Papiermüll","Fälschen von DNS-Antworten"], k:0,
+    e:"Vishing = Voice Phishing, also Social Engineering per Telefonanruf.", t:"Das „V“ am Anfang steht für ein Kommunikationsmittel, das man zum Sprechen nutzt." },
+  { c:"Angriffe", q:"Welches Tool wird typischerweise für Port-Scans verwendet?",
+    a:["nmap / ZenMap","Wireshark / Sniffer","L0phtCrack / John","Kismet / Aircrack"], k:0,
+    e:"nmap/ZenMap findet aktive Dienste und OS-Versionen; Wireshark ist ein Sniffer.", t:"Dieses Tool ist der De-facto-Standard, um offene Dienste und Betriebssysteme im Netz zu erkennen." },
+  { c:"Angriffe", q:"Was kennzeichnet sogenannte Script-Kiddies?",
+    a:["Sie nutzen fertige Tools ohne eigenes technisches Wissen","Sie decken Schwachstellen im gesetzlichen Auftrag auf","Sie entwickeln hochkomplexe Exploits für Regierungen","Sie handeln mit Sicherheitslücken auf Schwarzmärkten"], k:0,
+    e:"Script-Kiddies durchsuchen das Netz ziellos mit fremden, fertigen Tools.", t:"Der Name deutet an, dass diese Akteure eher unerfahren sind und mit vorgefertigten Werkzeugen arbeiten." },
+  { c:"Angriffe", q:"Was machen White-Hat-Hacker?",
+    a:["Sie decken Schwachstellen legal auf und dokumentieren sie","Sie nutzen ihr Wissen gezielt für kriminelle Interessen","Sie veröffentlichen Lücken grundsätzlich ohne Warnung","Sie verkaufen gestohlene Zugangsdaten im Darknet"], k:0,
+    e:"White-Hats arbeiten gesetzeskonform, z. B. bei Penetrationstests.", t:"Die Farbe Weiß steht traditionell für die gesetzeskonforme Seite." },
+  { c:"Angriffe", q:"Welche Manipulation ist Voraussetzung für viele Man-in-the-Middle-Angriffe?",
+    a:["Spoofing – das Verschleiern der eigenen Identität","Flooding – das Überlasten des Zielsystems","Sniffing – das passive Mitlesen von Paketen","Scanning – das Auffinden offener Ports"], k:0,
+    e:"IP-, MAC-, ARP- oder DNS-Spoofing ermöglichen es, sich dazwischen zu schalten.", t:"Der Angreifer muss sich zunächst als jemand anderes ausgeben, um sich dazwischenschalten zu können." },
+  { c:"Angriffe", q:"Welche Regel gehört zu den „10 goldenen Regeln“ der Netzwerksicherheit?",
+    a:["Unnötige Dienste und Ports deaktivieren","Alle Ports für Wartungszwecke öffnen","Kennwörter möglichst selten ändern","Backups nur bei Verdachtsfällen anlegen"], k:0,
+    e:"Dazu gehören u. a.: Patches, starke Kennwörter, Backups, Schulung, Verschlüsselung.", t:"Weniger offene Angriffsfläche ist eine Grundregel – nicht das Schaffen zusätzlicher Zugänge." },
+  { c:"Angriffe", q:"Was kennzeichnet Black-Hat-Hacker?",
+    a:["Sie nutzen ihr Wissen für kriminelle Zwecke","Sie arbeiten stets im gesetzlichen Auftrag","Sie nutzen nur fertige Tools ohne Wissen","Sie melden Lücken immer dem Eigentümer"], k:0,
+    e:"Black-Hats wählen ihre Ziele mit Bedacht – Manipulation, Datendiebstahl, Profit.", t:"Die Farbe Schwarz steht traditionell für die kriminelle Gegenseite." },
+  { c:"Angriffe", q:"Was kennzeichnet Grey-Hat-Hacker?",
+    a:["Sie handeln nicht immer im gesetzlichen Rahmen","Sie arbeiten ausschließlich für Regierungsbehörden","Sie greifen nur Systeme ohne Internetzugang an","Sie entwickeln ausschließlich Verteidigungstools"], k:0,
+    e:"Grey-Hats decken z. B. Mängel auch mit illegalen Mitteln auf.", t:"Die Farbe liegt zwischen Schwarz und Weiß – ein Mittelding aus legal und illegal." },
+  { c:"Angriffe", q:"Was ist das NSA-Projekt „Bullrun“?",
+    a:["Beeinflussung von Security-Lösungen zum Umgehen von Verschlüsselung","Überwachung der Kommunikation von Nutzeraccounts in Echtzeit","Analyse von Metadaten zur Erstellung von Bewegungsprofilen","Aufbau eines weltweiten Netzes von festen Abhörstationen"], k:0,
+    e:"Bullrun: Backdoors und verspätet gemeldete Bugs, um Verschlüsselung zu umgehen.", t:"Das Projekt zielte darauf ab, Verschlüsselung gezielt zu schwächen – nicht auf reine Kontenüberwachung." },
+  { c:"Angriffe", q:"Was analysiert das NSA-Programm XKeyscore?",
+    a:["Metadaten aus vielen Quellen für Verhaltensprofile","Nur verschlüsselte Militärkommunikation im Ausland","Ausschließlich Finanztransaktionen großer Banken","Die Firmware von Netzwerkgeräten und Routern"], k:0,
+    e:"E-Mail, Web-History, Kreditkarten u. a. → Bewegungs- und Verhaltensprofile.", t:"Es geht um die Erstellung von Verhaltens-/Bewegungsprofilen aus vielen verschiedenen Datenquellen." },
+  { c:"Angriffe", q:"Wie heißt das britische Pendant zum NSA-Programm PRISM?",
+    a:["Tempora","Echelon","Carnivore","Stellarwind"], k:0,
+    e:"PRISM (USA) – Tempora (Großbritannien).", t:"Der Name klingt lateinisch und bezieht sich auf einen Zeitbegriff." },
+  { c:"Angriffe", q:"Was passiert beim „Ping of Death“?",
+    a:["Ein ICMP-Paket überschreitet die maximale MTU","Tausende SYN-Pakete fluten einen offenen Port","DNS-Server werden mit Anfragen überhäuft","Fragmente werden mit falschem Offset gesendet"], k:0,
+    e:"Historischer DoS: überlange ICMP Echo Requests brachten Systeme zum Absturz.", t:"Es geht um überlange Pakete, die das Zielsystem beim Verarbeiten zum Absturz bringen." },
+  { c:"Angriffe", q:"Wie funktioniert der Teardrop-Angriff?",
+    a:["Fehlerhaft fragmentierte IP-Pakete stürzen das Ziel ab","Broadcast-Pings überlasten das gesamte Subnetz","Gefälschte ARP-Antworten leiten den Verkehr um","Manipulierte Routen schleusen Pakete ins Leere"], k:0,
+    e:"Falsche Fragment-Offsets führen beim Wiederzusammensetzen zum Absturz.", t:"Der Angriff manipuliert, wie fragmentierte Pakete beim Zusammensetzen interpretiert werden." },
+  { c:"Angriffe", q:"Wie nutzen Angreifer einen Buffer Overflow aus?",
+    a:["Über den Absturz wird Schadcode in den Speicher kopiert","Der Angreifer liest dabei die CPU-Register direkt aus","Die Netzwerkschnittstelle wird physisch überlastet","Die Grafikkarte übernimmt die Programmkontrolle"], k:0,
+    e:"Fehlerhafte Eingaben erzwingen den Absturz – dann wird Schadcode platziert.", t:"Der Angreifer bringt das Programm durch zu große Eingaben zum Überlaufen und nutzt den entstehenden Fehler aus." },
+  { c:"Angriffe", q:"Was ist ein Zero-Day-Exploit?",
+    a:["Das Ausnutzen einer noch unbekannten, ungepatchten Lücke","Ein Angriff, der genau um Mitternacht ausgeführt wird","Eine Attacke, die keinerlei Spuren im System hinterlässt","Ein Exploit, der sich nach einem Tag selbst löscht"], k:0,
+    e:"Zero-Day: Schwachstelle, für die es noch keinen Patch gibt.", t:"Der Name bezieht sich darauf, wie viele Tage der Hersteller Zeit hatte, um zu reagieren." },
+  { c:"Angriffe", q:"In welcher Reihenfolge läuft der TCP-3-Way-Handshake ab?",
+    a:["SYN, dann SYN-ACK, dann ACK","ACK, dann SYN, dann SYN-ACK","SYN, dann ACK, dann SYN-ACK","SYN-ACK, dann SYN, dann ACK"], k:0,
+    e:"So einigen sich beide Partner auf die Verbindungsparameter – Portscans nutzen das aus.", t:"Drei Schritte: zuerst die Anfrage, dann die Bestätigung mit Gegenanfrage, dann die finale Bestätigung." },
+  { c:"Angriffe", q:"Welches Tool wird für Packet Sniffing im WLAN genutzt?",
+    a:["Kismet","ZenMap","L0phtCrack","Metasploit"], k:0,
+    e:"Kismet snifft WLANs; Wireshark allgemein; nmap scannt Ports.", t:"Dieses Tool ist auf drahtlose Netzwerke spezialisiert, im Gegensatz zu allgemeinen Sniffern." },
+  { c:"Angriffe", q:"Wofür werden Kali Linux und Metasploit eingesetzt?",
+    a:["Für Penetration Testing","Für Datenbank-Verwaltung","Für Netzwerk-Monitoring","Für Backup-Automation"], k:0,
+    e:"Beides sind Standard-Werkzeuge für Penetrationstests.", t:"Beide Werkzeuge nutzen Sicherheitsexperten, um Systeme gezielt (und legal) auf Schwachstellen zu prüfen." },
+  { c:"Angriffe", q:"Was versteht man unter „Dumpster Diving“?",
+    a:["Das Durchsuchen von Papiermüll nach Zugangsdaten","Das Abfangen von Datenpaketen im Firmen-WLAN","Das Einschleusen von Schadcode über USB-Sticks","Das Ausspähen von Passwörtern über die Schulter"], k:0,
+    e:"Social Engineering: Zugangsdaten aus dem Müll fischen.", t:"Der englische Name bezieht sich wörtlich auf das Durchsuchen eines Müllcontainers." },
+  { c:"Angriffe", q:"Welche Maßnahme hilft gegen Access Attacks?",
+    a:["Einmal-Kennwörter und minimale Rechtevergabe","Deaktivieren der Firewall für interne Nutzer","Verwenden identischer Passwörter für alles","Freigabe aller Ports für die Administration"], k:0,
+    e:"OTP, 2FA, unnötige Accounts deaktivieren, Least Privilege, Verschlüsselung.", t:"Es geht um Maßnahmen, die den Zugriff selbst erschweren – nicht um das Abschalten von Schutzmechanismen." },
+  { c:"Angriffe", q:"Welche Cisco-Mechanismen helfen gegen DoS-Angriffe im LAN?",
+    a:["Port Security, DHCP Snooping und Dynamic ARP Inspection","Telnet-Zugriff, SNMPv1 und offene Gastzugänge im WLAN","Statisches Routing, Proxy-ARP und offene Trunk-Ports","Broadcast-Weiterleitung und ungefilterte VLAN-Trunks"], k:0,
+    e:"Dazu: IP Source Guard, ACLs, Storm Control und QoS-Begrenzung.", t:"Drei Layer-2-Sicherheitsfunktionen, die missbräuchliche Nutzung von Ports/Adressen verhindern." },
+  { c:"Angriffe", q:"Welcher Vorfall 1988 gilt als Auslöser der Firewall-Entwicklung?",
+    a:["Der Angriff durch den Morris-Wurm","Die Entdeckung des ersten Bootvirus","Der Ausfall des ARPANET-Backbones","Die Veröffentlichung von Kali Linux"], k:0,
+    e:"Der Morris-Wurm (u. a. NASA betroffen) zeigte: das Internet ist unsicher.", t:"Dieser Vorfall zeigte erstmals eindrücklich, wie verwundbar das damals junge Internet war." },
+  { c:"Angriffe", q:"Was unterscheidet Cracker von den ursprünglichen Hackern?",
+    a:["Cracker verfolgen kriminelle Ziele","Cracker melden Lücken den Herstellern","Cracker arbeiten nur mit Genehmigung","Cracker haben kein technisches Wissen"], k:0,
+    e:"Hacker (ursprünglich): Neugier + Ehrenkodex; Cracker: Diebstahl, Diffamierung, Profit.", t:"Im Gegensatz zu den ursprünglichen Hackern mit Ehrenkodex fehlt diesen Akteuren die positive Absicht." },
+  { c:"Angriffe", q:"Was ist Phishing?",
+    a:["Erschleichen vertraulicher Daten über gefälschte Mails/Seiten","Überlasten eines Servers mit unzählig vielen Anfragen","Abhören von unverschlüsselten Funknetzwerken","Erraten von Passwörtern per Wörterbuchliste"], k:0,
+    e:"Fingierte Mails locken auf gefälschte Webseiten zur Dateneingabe.", t:"Der Name klingt wie das englische Wort für „Angeln“ – man wirft einen Köder aus." },
+
+  // ---------- Firewalls ----------
+  { c:"Firewalls", q:"Was filtern Standard-ACLs (Nr. 1–99)?",
+    a:["Nur Adressinformationen auf Layer 3","Auch Portadressen und Dienste auf Layer 4","Den kompletten Anwendungsinhalt auf Layer 7","Die MAC-Adressen der Endgeräte auf Layer 2"], k:0,
+    e:"Standard-ACLs filtern nur Adressen (L3); Extended ACLs zusätzlich Ports (L4).", t:"Diese ACLs können nicht nach Diensten/Ports unterscheiden – nur wer sendet, spielt eine Rolle." },
+  { c:"Firewalls", q:"Welche implizite Regel steht am Ende jeder ACL?",
+    a:["deny ip any any – alles Übrige wird verworfen","permit ip any any – alles Übrige wird erlaubt","inspect ip any any – alles Übrige wird geprüft","log ip any any – alles Übrige wird protokolliert"], k:0,
+    e:"ACLs haben Whitelist-Charakter: ohne Treffer greift das implizite deny.", t:"ACLs funktionieren nach dem Whitelist-Prinzip – was nicht ausdrücklich erlaubt ist, wird …?" },
+  { c:"Firewalls", q:"Wo sollten Extended ACLs platziert werden?",
+    a:["Möglichst nah an der Quelle des Verkehrs","Möglichst nah am Ziel des Datenverkehrs","Immer nur am WAN-Interface des Routers","Ausschließlich auf zentralen Core-Switches"], k:0,
+    e:"Extended ACLs nah an der Quelle, Standard-ACLs nah am Ziel.", t:"Da sie auch nach Zielport filtern können, sollten sie unerwünschten Verkehr so früh wie möglich stoppen." },
+  { c:"Firewalls", q:"Was macht Stateful Packet Inspection (SPI)?",
+    a:["Sie überwacht die Zustände von Verbindungen (L3–L5)","Sie prüft ausschließlich die Anwendungsinhalte (L7)","Sie übersetzt private in öffentliche Adressen (NAT)","Sie filtert nur einzelne Pakete anhand des Headers"], k:0,
+    e:"SPI verfolgt Auf-/Abbau und Datentransfer einer Verbindung – De-facto-Standard seit 1994.", t:"Der Name enthält „Stateful“ – es geht um das Nachverfolgen des Verbindungszustands, nicht nur einzelner Pakete." },
+  { c:"Firewalls", q:"Auf welcher OSI-Schicht arbeitet eine Application-Gateway-Firewall (Proxy)?",
+    a:["Schicht 7","Schicht 3","Schicht 4","Schicht 2"], k:0,
+    e:"Proxys untersuchen den Anwendungsinhalt und arbeiten auf OSI-Schicht 7.", t:"Diese Firewall-Art versteht den eigentlichen Anwendungsinhalt, nicht nur Adressen." },
+  { c:"Firewalls", q:"Wofür ist eine DMZ im Firewall-Design gedacht?",
+    a:["Als eigene Zone für öffentlich erreichbare Server","Als besonders geschützter Bereich für Backups","Als direkter Ersatz für das interne Firmennetz","Als reines Testnetz für neue Softwareversionen"], k:0,
+    e:"Die DMZ trennt öffentlich erreichbare Dienste vom vertrauenswürdigen internen Netz.", t:"Der Begriff kommt aus dem Militärischen (entmilitarisierte Zone) und beschreibt einen Pufferbereich zwischen zwei Netzen." },
+  { c:"Firewalls", q:"Was bewirkt das Schlüsselwort „inspect“ bei der Classic Firewall (CBAC)?",
+    a:["Es erzeugt temporäre Einträge, die Antworten der Session erlauben","Es blockiert dauerhaft jeglichen eingehenden Datenverkehr","Es leitet verdächtige Pakete an ein externes IDS weiter","Es speichert alle Verbindungsdaten dauerhaft im NVRAM"], k:0,
+    e:"Pro Session entsteht ein dynamischer Firewall-Eintrag, der nur passende Antworten zulässt.", t:"Es entsteht dynamisch ein Eintrag, der nur die passende Antwort auf eine ausgehende Anfrage zulässt." },
+  { c:"Firewalls", q:"Warum sind NAT-Firewalls ein Problem für IPSec mit AH?",
+    a:["Die Adressübersetzung bricht die AH-Signatur der Pakete","AH-Pakete sind größer als die maximal erlaubte MTU","AH nutzt Portnummern, die NAT nicht übersetzen kann","NAT verschlüsselt die Pakete dabei ein zweites Mal"], k:0,
+    e:"NAT verändert die IP-Adressen und macht die AH-Prüfsumme ungültig (Abhilfe: ESP mit NAT-T).", t:"AH prüft auch Teile des IP-Headers – was passiert, wenn NAT genau diese Adressen unterwegs verändert?" },
+  { c:"Firewalls", q:"Welchen Nummernbereich haben Extended ACLs?",
+    a:["100 bis 199","1 bis 99","200 bis 299","300 bis 399"], k:0,
+    e:"Standard-ACLs: 1–99; Extended ACLs: 100–199.", t:"Der Nummernbereich beginnt genau dort, wo die Standard-ACLs (1-99) aufhören." },
+  { c:"Firewalls", q:"Was prüft der Established-Parameter einer ACL?",
+    a:["Ob im TCP-Header das ACK- oder RST-Flag gesetzt ist","Ob das Paket von einer internen IP-Adresse stammt","Ob die Verbindung bereits verschlüsselt übertragen wird","Ob der Zielport zu einem bekannten Dienst gehört"], k:0,
+    e:"Antworten auf interne Anfragen erkennen – die Anfänge von SPI.", t:"Es geht darum zu erkennen, ob ein Paket zu einer bereits bestehenden, von innen initiierten Verbindung gehört." },
+  { c:"Firewalls", q:"Woraus besteht eine Reflexive ACL?",
+    a:["Aus einem Paar von zwei Extended ACLs","Aus einer Standard- und einer Named ACL","Aus einer ACL und einer NAT-Übersetzung","Aus zwei gespiegelten Standard-ACLs"], k:0,
+    e:"Schlüsselwörter „reflect“ und „evaluate“.", t:"Denk an die Schlüsselwörter reflect und evaluate – es braucht zwei zusammenspielende Regelwerke." },
+  { c:"Firewalls", q:"Was ermöglicht eine Lock-and-Key-ACL?",
+    a:["Authentifizierten Benutzern zeitlich begrenzte Aktionen","Dauerhafte Freischaltung aller internen Dienste","Verschlüsselung des kompletten Datenverkehrs","Automatisches Sperren verdächtiger Endgeräte"], k:0,
+    e:"Authentifizierung per Telnet/SSH über AAA/TACACS+/RADIUS, dann zeitlich begrenzter Zugriff.", t:"Erst nach einer Anmeldung (z. B. per Telnet/SSH) wird der Zugriff für begrenzte Zeit freigeschaltet." },
+  { c:"Firewalls", q:"Wie wertet ein Router eine ACL aus?",
+    a:["Top-down – beim ersten Treffer wird abgebrochen","Bottom-up – die letzte Regel hat immer Vorrang","Parallel – alle Regeln werden gleichzeitig geprüft","Zufällig – die Reihenfolge spielt keine Rolle"], k:0,
+    e:"Deshalb: Argumente vom Speziellen zum Allgemeinen ordnen.", t:"Der Router prüft die Einträge der Liste nacheinander und stoppt, sobald eine Regel zutrifft – aus welcher Richtung beginnt diese Prüfung?" },
+  { c:"Firewalls", q:"Wo werden neue Argumente in einer nummerierten ACL eingefügt?",
+    a:["Immer am Ende der Liste","Immer am Anfang der Liste","Alphabetisch einsortiert","An einer freien Stelle"], k:0,
+    e:"Neue Einträge landen am Ende – Named ACLs erlauben Zeilennummern.", t:"Es gibt keine automatische Sortierung – neue Zeilen werden einfach angehängt." },
+  { c:"Firewalls", q:"Wodurch wird eine global konfigurierte ACL erst aktiv?",
+    a:["Durch Zuordnung an einem Interface (ip access-group)","Durch einen Neustart des Routers nach der Konfiguration","Durch das Speichern der Konfiguration in das NVRAM","Durch das Aktivieren des Logging-Schlüsselworts"], k:0,
+    e:"Erst die Platzierung am Interface (in/out) aktiviert die ACL.", t:"Die reine Definition der Regeln reicht nicht – sie müssen noch irgendwo „angeschlossen“ werden." },
+  { c:"Firewalls", q:"Welche Schwäche hat Stateful Packet Inspection?",
+    a:["UDP und ICMP sind nicht zustandsbehaftet prüfbar","IP-Spoofing kann überhaupt nicht erkannt werden","Es entstehen extrem hohe Latenzzeiten im Netz","Es funktioniert nur mit reinem IPv6-Verkehr"], k:0,
+    e:"Auch: keine Applikationsprüfung; Mehrport-Anwendungen (FTP) sind problematisch.", t:"SPI verfolgt Verbindungszustände – aber nicht jedes Protokoll hat wie TCP einen echten Zustand." },
+  { c:"Firewalls", q:"Welche Quelladressen sollten per Antispoofing-ACL geblockt werden?",
+    a:["Broadcast-, Loopback-, Multicast- und private Adressen","Alle dynamisch per DHCP vergebenen Client-Adressen","Sämtliche Adressen außerhalb des eigenen Landes","Die Adressen der eigenen DNS- und Mail-Server"], k:0,
+    e:"Regel: Die Quelladresse eingehender Pakete muss eine echte Unicast-IP sein.", t:"Es geht um Adresstypen, die als Quelladresse eines echten, eindeutigen Absenders im Internet niemals plausibel sind." },
+  { c:"Firewalls", q:"Warum gilt SNMP in den Versionen 1 und 2c als unsicher?",
+    a:["Sie bieten kaum Sicherheitsmechanismen","Sie übertragen nur verschlüsselte Werte","Sie nutzen zu lange Community-Strings","Sie erfordern zwingend CA-Zertifikate"], k:0,
+    e:"„Security is not my problem“ – erst SNMPv3 ist sicherer (aber komplexer).", t:"Erst eine spätere Version brachte deutlich mehr Schutz – die frühen Versionen hatten kaum Absicherung." },
+  { c:"Firewalls", q:"Auf welchen OSI-Schichten arbeitet eine Transparent (Bridged) Firewall?",
+    a:["Schicht 2 bis 3","Schicht 3 bis 5","Schicht 4 bis 6","Nur Schicht 7"], k:0,
+    e:"Transparente Firewalls arbeiten auf OSI 2–3; Proxys auf Schicht 7.", t:"Sie verhält sich wie eine Bridge/ein Switch und arbeitet auf einer niedrigeren Ebene als ein Proxy." },
+  { c:"Firewalls", q:"Welche vier Funktionen bietet die Classic Firewall (CBAC)?",
+    a:["Paketfilterung, Traffic Inspection, Intrusion Detection, Auditing","Routing, Switching, Load Balancing und Caching-Funktionen","NAT, DHCP, DNS-Forwarding und die VPN-Terminierung","Antivirus, Antispam, Web-Filter und Sandboxing-Betrieb"], k:0,
+    e:"CBAC: Filterung, Inspektion, Erkennung und Protokollierung.", t:"Vier klassische Firewall-Grundfunktionen: Filtern, Prüfen, Erkennen, Protokollieren." },
+  { c:"Firewalls", q:"Nach welchem Prinzip arbeitet die Classic Firewall?",
+    a:["Nach außen geschlossen – interne Regeln erlauben Verkehr nach draußen","Nach innen geschlossen – externe Regeln erlauben Verkehr nach drinnen","Vollständig offen – nur bekannte Angriffe werden gezielt geblockt","Zeitgesteuert – nachts wird jeglicher Datenverkehr unterbunden"], k:0,
+    e:"Inspect-Regeln öffnen dynamisch nur die Antworten laufender Sessions.", t:"Von innen nach außen wird initiiert, die passenden Antworten werden dann dynamisch erlaubt." },
+  { c:"Firewalls", q:"Werden vom Router selbst erzeugte Pakete durch eine ACL „out“ gefiltert?",
+    a:["Nein – Pakete der Self Zone passieren ACLs out ungefiltert","Ja – jede ACL out filtert grundsätzlich sämtliche Pakete","Nur wenn das Logging-Schlüsselwort aktiviert worden ist","Nur bei zusätzlich aktiviertem Stateful-Inspection-Modus"], k:0,
+    e:"Router-generierte Pakete (Self Zone) unterliegen nicht der ACL out.", t:"Pakete, die der Router selbst erzeugt (z. B. Routing-Updates), unterliegen einer speziellen Ausnahme." },
+];
+
+/* Eindeutige IDs für die Fortschrittsspeicherung (Hash der Frage) */
+function qid(s) {
+  let h = 5381;
+  for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+  return "q" + (h >>> 0).toString(36);
+}
+POOL.forEach(q => q.id = qid(q.q));
+
+/* =====================================================
+   FORTSCHRITT (localStorage)
+   ===================================================== */
+const LS_KEY = "itsec-quiz-progress";
+const LS_THEME = "itsec-quiz-theme";
+const LEVELS = [
+  { name: "Neuling",       min: 0   },
+  { name: "Lehrling",      min: 15  },
+  { name: "Fortgeschritten", min: 40 },
+  { name: "Profi",         min: 80  },
+  { name: "Experte",       min: 130 },
+  { name: "Security-Master", min: 200 },
+];
+
+function loadProgress() {
+  try {
+    const p = JSON.parse(localStorage.getItem(LS_KEY));
+    if (p && typeof p === "object") return {
+      quizzes: p.quizzes|0, highscore: p.highscore|0, totalCorrect: p.totalCorrect|0,
+      streaks: (p.streaks && typeof p.streaks === "object") ? p.streaks : {},
+      trashed: (p.trashed && typeof p.trashed === "object") ? p.trashed : {}
+    };
+  } catch (e) { /* ignorieren */ }
+  return { quizzes: 0, highscore: 0, totalCorrect: 0, streaks: {}, trashed: {} };
+}
+function saveProgress(p) { localStorage.setItem(LS_KEY, JSON.stringify(p)); }
+
+function levelIndex(totalCorrect) {
+  let idx = 0;
+  LEVELS.forEach((l, i) => { if (totalCorrect >= l.min) idx = i; });
+  return idx;
+}
+
+/* =====================================================
+   HILFSFUNKTIONEN
+   ===================================================== */
+function shuffle(arr) {           // Fisher-Yates
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+const $ = id => document.getElementById(id);
+
+/* =====================================================
+   ZUSTAND & UI
+   ===================================================== */
+let progress = loadProgress();
+let questions = [];      // aktuelle Quiz-Fragen
+let current = 0;         // Index der aktuellen Frage
+let score = 0;
+let questionCount = 10;
+
+/* Streak einer Frage: 0 = neu/falsch (Kat. 1), 1 = 1× richtig (Kat. 2), 2 = gemeistert (Kat. 3) */
+const streakOf = q => progress.streaks[q.id] | 0;
+/* Papierkorb: aussortierte Fragen werden nie mehr abgefragt */
+const isTrashed = q => !!progress.trashed[q.id];
+const activePool = () => POOL.filter(q => !isTrashed(q));
+
+function renderStats() {
+  const pool = activePool();
+  const cat1 = pool.filter(q => streakOf(q) === 0).length;
+  const cat2 = pool.filter(q => streakOf(q) === 1).length;
+  const cat3 = pool.filter(q => streakOf(q) === 2).length;
+  $("catWrong").textContent = cat1;
+  $("catOnce").textContent = cat2;
+  $("catDone").textContent = cat3;
+  $("masteryBar").style.width = (pool.length ? Math.round(cat3 / pool.length * 100) : 0) + "%";
+  $("masteryLabel").textContent = cat3 + " / " + pool.length;
+  $("trashCount").textContent = Object.keys(progress.trashed).length;
+  $("statQuizzes").textContent = progress.quizzes;
+  $("statHighscore").textContent = progress.quizzes > 0 ? progress.highscore + " %" : "–";
+  const li = levelIndex(progress.totalCorrect);
+  $("statLevel").textContent = li + 1;
+  $("levelName").textContent = LEVELS[li].name;
+  if (li < LEVELS.length - 1) {
+    const next = LEVELS[li + 1];
+    const span = next.min - LEVELS[li].min;
+    const done = progress.totalCorrect - LEVELS[li].min;
+    $("levelBar").style.width = Math.min(100, Math.round(done / span * 100)) + "%";
+    $("levelNext").textContent = (next.min - progress.totalCorrect) + " richtige Antworten bis „" + next.name + "“";
+  } else {
+    $("levelBar").style.width = "100%";
+    $("levelNext").textContent = "Maximales Level erreicht! 🏅";
+  }
+}
+
+function show(screen) {
+  ["startScreen", "quizScreen", "resultScreen", "trashScreen"].forEach(id =>
+    $(id).classList.toggle("hidden", id !== screen));
+}
+
+/* ---------- Quiz-Ablauf ---------- */
+function startQuiz() {
+  // Aussortierte Fragen (Papierkorb) werden nie berücksichtigt
+  const pool = activePool();
+  // Kategorie 3 (2× richtig) wird ausgelassen – nur Kat. 1 und Kat. 2 abfragen
+  const cat1 = shuffle(pool.filter(q => streakOf(q) === 0));
+  const cat2 = shuffle(pool.filter(q => streakOf(q) === 1));
+
+  if (cat1.length + cat2.length === 0) {
+    if (pool.length === 0) {
+      alert("🗑️ Alle Fragen befinden sich im Papierkorb.\n\nStelle mindestens eine Frage im Papierkorb wieder her, um weiterzulernen.");
+      return;
+    }
+    if (confirm("🏆 Glückwunsch! Du hast alle " + pool.length + " Fragen 2× richtig beantwortet.\n\nFragen-Status zurücksetzen und von vorn lernen?")) {
+      progress.streaks = {};
+      saveProgress(progress);
+      renderStats();
+    }
+    return;
+  }
+
+  const n = Math.min(questionCount, cat1.length + cat2.length);
+  // Beide Kategorien kommen vor: ca. 60 % aus Kat. 1 (neu/falsch), Rest aus Kat. 2
+  let take2 = Math.min(cat2.length, Math.floor(n * 0.4) || (cat2.length ? 1 : 0));
+  let take1 = Math.min(cat1.length, n - take2);
+  take2 = Math.min(cat2.length, n - take1); // auffüllen, falls Kat. 1 zu klein
+
+  questions = shuffle(cat1.slice(0, take1).concat(cat2.slice(0, take2))).map(q => {
+    // Antworten mischen und richtigen Index nachführen
+    const order = shuffle([0, 1, 2, 3]);
+    return {
+      id: q.id, c: q.c, q: q.q, e: q.e, t: q.t,
+      a: order.map(i => q.a[i]),
+      k: order.indexOf(q.k)
+    };
+  });
+  current = 0;
+  score = 0;
+  show("quizScreen");
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = questions[current];
+  $("progressBar").style.width = (current / questions.length * 100) + "%";
+  $("progressLabel").textContent = (current + 1) + " / " + questions.length;
+  $("qCategory").textContent = q.c + (streakOf(q) === 1 ? " · schon 1× richtig" : "");
+  $("qText").textContent = q.q;
+  $("feedback").className = "feedback";
+  $("feedback").textContent = "";
+  $("nextBtn").classList.remove("show");
+  $("trashQBtn").style.display = "";
+  $("hintBox").classList.remove("show");
+  $("hintBox").textContent = "";
+  $("hintBtn").disabled = false;
+  $("hintBtn").style.display = "";
+  $("hintBtn").textContent = "💡 Tipp anzeigen";
+
+  const box = $("qOptions");
+  box.innerHTML = "";
+  const letters = ["A", "B", "C", "D"];
+  q.a.forEach((text, i) => {
+    const btn = document.createElement("button");
+    btn.className = "option";
+    btn.innerHTML = '<span class="letter">' + letters[i] + '</span><span></span>';
+    btn.lastChild.textContent = text;
+    btn.addEventListener("click", () => answer(i, btn));
+    box.appendChild(btn);
+  });
+}
+
+function answer(i, clickedBtn) {
+  const q = questions[current];
+  const buttons = [...$("qOptions").children];
+  buttons.forEach(b => b.disabled = true);
+  $("trashQBtn").style.display = "none";
+  $("hintBtn").style.display = "none";
+
+  const correct = i === q.k;
+  let extra = "";
+  if (correct) {
+    score++;
+    const s = Math.min(2, (progress.streaks[q.id] | 0) + 1);
+    progress.streaks[q.id] = s;
+    extra = s === 2 ? " 🏅 2× richtig – gemeistert!" : " (noch 1× richtig bis gemeistert)";
+  } else {
+    progress.streaks[q.id] = 0;   // Rückfall in Kategorie 1
+    extra = " (Frage fällt zurück in Kategorie 1)";
+  }
+  saveProgress(progress);
+
+  buttons[q.k].classList.add("correct");
+  if (!correct) clickedBtn.classList.add("wrong");
+  buttons.forEach((b, idx) => { if (idx !== q.k && idx !== i) b.classList.add("dim"); });
+
+  const fb = $("feedback");
+  fb.textContent = (correct ? "✅ Richtig! " : "❌ Falsch. ") + q.e + extra;
+  fb.className = "feedback show " + (correct ? "ok" : "no");
+
+  $("progressBar").style.width = ((current + 1) / questions.length * 100) + "%";
+  $("nextBtn").textContent = current + 1 < questions.length ? "Weiter →" : "Ergebnis anzeigen 🏁";
+  $("nextBtn").classList.add("show");
+}
+
+function next() {
+  current++;
+  if (current < questions.length) renderQuestion();
+  else finishQuiz();
+}
+
+function finishQuiz() {
+  const total = questions.length;
+  const percent = total ? Math.round(score / total * 100) : 0;
+  const oldLevel = levelIndex(progress.totalCorrect);
+
+  progress.quizzes++;
+  progress.totalCorrect += score;
+  const isNewHigh = percent > progress.highscore;
+  if (isNewHigh) progress.highscore = percent;
+  saveProgress(progress);
+
+  const newLevel = levelIndex(progress.totalCorrect);
+
+  $("resultEmoji").textContent = percent >= 80 ? "🎉" : percent >= 50 ? "💪" : "📚";
+  const mastered = POOL.filter(q => streakOf(q) === 2).length;
+  $("resultScore").textContent = score + " / " + total;
+  $("resultSub").textContent = percent + " % richtig" +
+    (percent >= 80 ? " – stark!" : percent >= 50 ? " – weiter so!" : " – nochmal die Unterlagen ansehen!") +
+    " · " + mastered + " von " + POOL.length + " Fragen gemeistert";
+  $("badgeNew").classList.toggle("hidden", !isNewHigh);
+  $("badgeLvl").classList.toggle("hidden", newLevel <= oldLevel);
+  if (newLevel > oldLevel) $("badgeLvl").textContent = "⬆️ Level " + (newLevel + 1) + ": " + LEVELS[newLevel].name + "!";
+
+  show("resultScreen");
+}
+
+/* ---------- Papierkorb-Funktionen ---------- */
+function trashCurrentQuestion() {
+  const q = questions[current];
+  if (!q) return;
+  if (!confirm('Diese Frage nicht mehr abfragen?\n\n„' + q.q + '“')) return;
+
+  progress.trashed[q.id] = true;
+  delete progress.streaks[q.id];
+  saveProgress(progress);
+
+  questions.splice(current, 1);
+  if (questions.length === 0 || current >= questions.length) {
+    finishQuiz();
+  } else {
+    renderQuestion();
+  }
+}
+
+function renderTrashList() {
+  const list = $("trashList");
+  list.innerHTML = "";
+  const trashedQuestions = POOL.filter(q => progress.trashed[q.id]);
+  if (trashedQuestions.length === 0) {
+    list.innerHTML = '<div class="trash-empty">Der Papierkorb ist leer.</div>';
+    return;
+  }
+  trashedQuestions.forEach(q => {
+    const item = document.createElement("div");
+    item.className = "trash-item";
+    const label = document.createElement("span");
+    label.textContent = "[" + q.c + "] " + q.q;
+    const btn = document.createElement("button");
+    btn.className = "restore-btn";
+    btn.textContent = "Wiederherstellen";
+    btn.addEventListener("click", () => {
+      delete progress.trashed[q.id];
+      saveProgress(progress);
+      renderTrashList();
+      renderStats();
+    });
+    item.appendChild(label);
+    item.appendChild(btn);
+    list.appendChild(item);
+  });
+}
+
+/* ---------- Tipp-Funktion ---------- */
+function showHint() {
+  const q = questions[current];
+  if (!q) return;
+  const box = $("hintBox");
+  box.textContent = "💡 " + q.t;
+  box.classList.add("show");
+  $("hintBtn").textContent = "💡 Tipp angezeigt";
+  $("hintBtn").disabled = true;
+}
+
+/* ---------- Theme ---------- */
+function applyTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  $("themeBtn").textContent = theme === "dark" ? "☀️ Light Mode" : "🌙 Dark Mode";
+  localStorage.setItem(LS_THEME, theme);
+}
+
+/* ---------- Events ---------- */
+$("themeBtn").addEventListener("click", () =>
+  applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"));
+
+$("countSelect").addEventListener("click", e => {
+  const btn = e.target.closest(".count-btn");
+  if (!btn) return;
+  questionCount = parseInt(btn.dataset.count, 10);
+  [...$("countSelect").children].forEach(b => b.classList.toggle("active", b === btn));
+});
+
+$("startBtn").addEventListener("click", startQuiz);
+$("nextBtn").addEventListener("click", next);
+$("againBtn").addEventListener("click", startQuiz);
+$("homeBtn").addEventListener("click", () => { renderStats(); show("startScreen"); });
+$("quizHomeBtn").addEventListener("click", () => {
+  if (confirm("Quiz abbrechen und zur Startseite zurückkehren?\n\nBereits beantwortete Fragen in diesem Durchlauf bleiben gespeichert, der aktuelle Durchlauf zählt aber nicht als abgeschlossenes Quiz.")) {
+    renderStats();
+    show("startScreen");
+  }
+});
+$("trashQBtn").addEventListener("click", trashCurrentQuestion);
+$("hintBtn").addEventListener("click", showHint);
+$("trashManageBtn").addEventListener("click", () => { renderTrashList(); show("trashScreen"); });
+$("trashBackBtn").addEventListener("click", () => { renderStats(); show("startScreen"); });
+$("resetBtn").addEventListener("click", () => {
+  if (confirm("Gesamten Lernfortschritt (inkl. Fragen-Status und Papierkorb) wirklich löschen?")) {
+    progress = { quizzes: 0, highscore: 0, totalCorrect: 0, streaks: {}, trashed: {} };
+    saveProgress(progress);
+    renderStats();
+  }
+});
+
+/* ---------- Init ---------- */
+applyTheme(localStorage.getItem(LS_THEME) ||
+  (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+renderStats();
+</script>
+</body>
+</html>
